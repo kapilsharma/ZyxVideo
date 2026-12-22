@@ -25,6 +25,12 @@ export const speak = (text: string, startMs: number, stepMs = 300): Word[] =>
 
 export const titleScene = (id: string, narration: string): Scene => ({ id, type: "title", text: id, narration });
 
-export const project = (...scenes: Scene[]): ScenesFile => ({ title: "test", fps: 30, voice: "voice.mp3", scenes });
+export const project = (...scenes: Scene[]): ScenesFile => ({
+  title: "test",
+  fps: 30,
+  voice: "voice.mp3",
+  captions: { enabled: true, position: "bottom", fontSize: 52, maxChars: 42 },
+  scenes,
+});
 
 export const frame = (ms: number) => Math.round((ms / 1000) * 30);

@@ -82,6 +82,16 @@ export const scenesFileSchema = z
         thresholdDb: z.number().min(-80).max(-10).default(-35),
       })
       .optional(),
+    // Optional caption settings (ADR 14). Omit for the defaults.
+    captions: z
+      .object({
+        enabled: z.boolean().default(true),
+        position: z.enum(["bottom", "top"]).default("bottom"),
+        fontSize: z.number().int().min(28).max(96).default(52),
+        // Longest caption line in characters (42 is the usual subtitle guideline).
+        maxChars: z.number().int().min(16).max(80).default(42),
+      })
+      .default({ enabled: true, position: "bottom", fontSize: 52, maxChars: 42 }),
     scenes: z.array(sceneSchema).min(1, "add at least one scene"),
   })
   .superRefine((file, ctx) => {
@@ -119,5 +129,6 @@ export type CodeScene = z.infer<typeof codeSceneSchema>;
 export type ImageScene = z.infer<typeof imageSceneSchema>;
 export type ChartScene = z.infer<typeof chartSceneSchema>;
 export type CodeLanguage = (typeof codeLanguages)[number];
+export type CaptionSettings = ScenesFile["captions"];
 export type Scene = z.infer<typeof sceneSchema>;
 export type ScenesFile = z.infer<typeof scenesFileSchema>;

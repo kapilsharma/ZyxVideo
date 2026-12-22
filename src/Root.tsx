@@ -10,6 +10,7 @@ const defaultProps: VideoProps = {
     title: "No project loaded",
     fps: 30,
     voice: "voice.mp3",
+    captions: { enabled: true, position: "bottom", fontSize: 52, maxChars: 42 },
     scenes: [
       {
         id: "empty",

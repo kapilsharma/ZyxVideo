@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Audio, Sequence, staticFile } from "remotion";
 import { Captions } from "./captions/Captions";
-import type { ScenesFile } from "./schema";
+import type { CaptionSettings, ScenesFile } from "./schema";
 import { SceneView } from "./scenes";
 import { theme } from "./theme";
 import type { Timeline } from "./timing";
@@ -17,17 +17,24 @@ export type VideoProps = {
   audio: string;
 };
 
+// Band reserved for captions: scales with the font size (200 px at the default 52 px).
+const captionInset = (c: CaptionSettings): React.CSSProperties => {
+  if (!c.enabled) return {};
+  const band = Math.round(theme.captionBand * (c.fontSize / 52));
+  return c.position === "top" ? { top: band } : { bottom: band };
+};
+
 export const Video: React.FC<VideoProps> = ({ project, spec, timeline, audio }) => (
   <AbsoluteFill style={{ background: theme.background, fontFamily: theme.fontFamily }}>
-    {/* Scenes use the area above the caption band. */}
-    <AbsoluteFill style={{ bottom: theme.captionBand }}>
+    {/* Scenes use the area outside the caption band (none when captions are off). */}
+    <AbsoluteFill style={captionInset(spec.captions)}>
       {timeline.scenes.map((timed, i) => (
         <Sequence key={timed.id} name={timed.id} from={timed.from} durationInFrames={timed.durationInFrames}>
           <SceneView scene={spec.scenes[i]} timed={timed} project={project} />
         </Sequence>
       ))}
     </AbsoluteFill>
-    <Captions words={timeline.captions} />
+    <Captions words={timeline.captions} settings={spec.captions} />
     <Audio src={staticFile(`${project}/${audio}`)} />
   </AbsoluteFill>
 );
