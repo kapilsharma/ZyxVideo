@@ -8,21 +8,88 @@
       "type": "title",
       "text": "What is a message queue?",
       "subtitle": "System design in 90 seconds",
-      "narration": "A message queue lets two services talk without waiting for each other."
+      "narration": "What is a message queue? It is a buffer that lets two services talk without waiting for each other."
     },
     {
       "id": "s2",
-      "type": "bullets",
-      "heading": "Why use one",
-      "items": ["Decouples services", "Absorbs traffic spikes", "Retries failed work"],
-      "narration": "There are three main reasons teams add a queue. It decouples services, it absorbs traffic spikes, and it retries failed work."
+      "type": "image",
+      "heading": "Producer, queue, consumer",
+      "src": "diagram.svg",
+      "narration": "A producer sends messages to the queue. A consumer receives them later, at its own pace. Neither side needs the other to be online."
     },
     {
       "id": "s3",
+      "type": "bullets",
+      "heading": "Why use one",
+      "items": ["Decouples services", "Absorbs traffic spikes", "Retries failed work"],
+      "narration": "Teams add a queue for three reasons. It decouples services, it absorbs traffic spikes, and it retries failed work."
+    },
+    {
+      "id": "s4",
+      "type": "chart",
+      "kind": "line",
+      "heading": "Incoming requests per second",
+      "unit": "/s",
+      "data": [
+        { "label": "10:00", "value": 210 },
+        { "label": "10:01", "value": 190 },
+        { "label": "10:02", "value": 230 },
+        { "label": "10:03", "value": 880 },
+        { "label": "10:04", "value": 1200 },
+        { "label": "10:05", "value": 1150 },
+        { "label": "10:06", "value": 640 },
+        { "label": "10:07", "value": 240 },
+        { "label": "10:08", "value": 200 }
+      ],
+      "narration": "Here is a traffic spike. Requests jump from two hundred to twelve hundred per second for a few minutes. Without a queue, the database would fall over."
+    },
+    {
+      "id": "s5",
+      "type": "chart",
+      "kind": "bar",
+      "heading": "Messages waiting in the queue",
+      "data": [
+        { "label": "10:02", "value": 0 },
+        { "label": "10:03", "value": 3500 },
+        { "label": "10:04", "value": 9800 },
+        { "label": "10:05", "value": 14200 },
+        { "label": "10:06", "value": 11000 },
+        { "label": "10:07", "value": 5200 },
+        { "label": "10:08", "value": 800 }
+      ],
+      "narration": "With a queue, the extra work simply waits. The backlog grows during the spike, then the consumers drain it once traffic calms down."
+    },
+    {
+      "id": "s6",
+      "type": "code",
+      "heading": "Producer: send and return",
+      "language": "ts",
+      "code": "const queue = new Queue(\"orders\");\n\nexport async function placeOrder(order: Order) {\n  await db.orders.insert(order);\n  await queue.send({ type: \"order.placed\", id: order.id });\n  return { status: \"accepted\" }; // no waiting for email\n}",
+      "highlightLines": [5],
+      "narration": "In code, producing a message is one call. The order service saves the order, sends an event, and returns straight away."
+    },
+    {
+      "id": "s7",
+      "type": "code",
+      "heading": "Consumer: handle, then acknowledge",
+      "language": "ts",
+      "code": "queue.consume(\"orders\", async (msg) => {\n  await sendConfirmationEmail(msg.body.id);\n  await msg.ack(); // crash before this line = redelivery\n});",
+      "highlightLines": [3],
+      "narration": "The consumer handles each message and then acknowledges it. If it crashes before the acknowledgement, the queue delivers the message again."
+    },
+    {
+      "id": "s8",
+      "type": "bullets",
+      "heading": "Watch out for",
+      "items": ["Duplicate deliveries", "No ordering guarantee", "Monitor queue depth"],
+      "narration": "Queues have trade-offs. Expect duplicate deliveries, do not assume ordering, and monitor queue depth so you notice when consumers fall behind."
+    },
+    {
+      "id": "s9",
       "type": "title",
-      "text": "Producer → Queue → Consumer",
-      "subtitle": "The producer never waits for the consumer",
-      "narration": "The producer drops a message on the queue, and the consumer picks it up when it is ready."
+      "text": "Decouple. Buffer. Retry.",
+      "subtitle": "Message queues in one line",
+      "narration": "So, a message queue decouples your services, buffers load, and retries failures. That is the core idea."
     }
   ]
 }

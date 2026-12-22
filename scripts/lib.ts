@@ -72,6 +72,11 @@ export const loadProject = (name: string, opts: { requireVoice?: boolean } = {})
   if (opts.requireVoice !== false && !fs.existsSync(voicePath)) {
     fail(`Voice file not found: ${path.relative(ROOT, voicePath)}`);
   }
+  spec.scenes.forEach((scene, i) => {
+    if (scene.type === "image" && !fs.existsSync(path.join(dir, scene.src))) {
+      fail(`scene "${scene.id}" (#${i + 1}), src: file not found: ${path.relative(ROOT, path.join(dir, scene.src))}`);
+    }
+  });
   return { name, dir, spec, voicePath };
 };
 

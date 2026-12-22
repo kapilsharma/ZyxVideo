@@ -1,5 +1,66 @@
 # ZyxVideo: video pipeline
 
-Turns `projects/<name>/scenes.json` plus `voice.mp3` into `out/<name>.mp4` (1080p, 30 fps, H.264) with word-synced burned-in captions, using [Remotion](https://www.remotion.dev/) (React + TypeScript) and a local Whisper.
+Turns `projects/<name>/scenes.json` plus a voice recording into `out/<name>.mp4` (1080p, 30 fps, H.264) with word-synced burned-in captions. It uses [Remotion](https://www.remotion.dev/) (React + TypeScript) and a local [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Everything runs locally, with no API keys.
 
-> Work in progress (phase 1). Install and usage instructions will be added once the pipeline renders end to end. See `docs/STATUS.md` for the current state and `docs/adr/` for design decisions.
+> Phase 1 (work in progress). See `docs/STATUS.md` for the current state and `docs/adr/` for design decisions.
+
+## Install
+
+Needs Node 20.19+, 22.13+ or 24+. Developed on Windows 11.
+
+```bash
+npm install
+```
+
+On first use, `npm run captions` downloads whisper.cpp 1.9.2 (~20 MB) and the `base.en` model (~142 MB) into `whisper.cpp/`, and the first render downloads Chrome Headless Shell. ffmpeg and ffprobe come with Remotion.
+
+## Usage
+
+```bash
+npm run captions -- demo       # projects/demo/voice.mp3 -> words.json (word timestamps)
+npm run validate -- demo       # checks scenes.json and prints the timeline derived from speech
+npm run render:draft -- demo   # out/demo-draft.mp4 at 1280x720 (fast)
+npm run render -- demo         # out/demo.mp4 at 1920x1080
+npm run preview -- demo        # Remotion Studio in the browser
+```
+
+A project is a folder: `projects/<name>/` with `scenes.json`, the voice file, any images, and the generated `words.json`. Re-run `captions` after every new recording; `validate` refuses a stale `words.json`.
+
+No recording yet? `npm run test-voice -- <name> --force` reads the narrations with the built-in Windows voice. This is for testing only.
+
+## Scene file
+
+```json
+{
+  "title": "What is a message queue?",
+  "fps": 30,
+  "voice": "voice.mp3",
+  "scenes": [
+    { "id": "s1", "type": "title", "text": "What is a message queue?", "narration": "What is a message queue? ..." }
+  ]
+}
+```
+
+Each scene has an `id`, a `type` and the `narration` spoken during it. **There are no durations.** Each scene starts and ends where its narration is heard in the recording. Narration must match what is said; small slips are fine.
+
+| Type | Required | Optional |
+|------|----------|----------|
+| `title` | `text` | `subtitle` |
+| `bullets` | `heading`, `items[]` | (each item appears when one of its words is spoken) |
+| `code` | `language` (ts, tsx, js, jsx, python, php, java, go, sql, json, bash, text), `code` | `heading`, `highlightLines` (1-based) |
+| `image` | `src` (.png/.jpg/.webp/.svg in the project folder) | `heading` |
+| `chart` | `kind` (`bar` or `line`), `data[]` of `{label, value}` | `heading`, `unit` |
+
+`projects/demo` uses every type (84 s, "What is a message queue?").
+
+## Architecture
+
+1. `npm run captions`: whisper.cpp (DTW word timing) turns the voice into `words.json`.
+2. `src/timing.ts` aligns each scene's narration with those words to get scene start and end frames. `scripts/*` pass the scenes, timeline and words to Remotion through a props file.
+3. Remotion renders `src/Video.tsx`: one `<Sequence>` per scene (`src/scenes/*`), plus `src/captions/Captions.tsx` and the voice track.
+
+The contract is `src/schema.ts` (Zod). Decisions are in `docs/adr/`.
+
+## License
+
+Remotion is free for individuals and small teams. Check [its license](https://www.remotion.dev/license) before commercial use.

@@ -21,9 +21,51 @@ export const bulletsSceneSchema = z.object({
   items: z.array(z.string().min(1)).min(1, "bullets need at least one item"),
 });
 
+// Languages the built-in highlighter knows (src/scenes/highlight.ts). "text" = no highlighting.
+export const codeLanguages = [
+  "ts", "tsx", "js", "jsx", "python", "php", "java", "go", "sql", "json", "bash", "text",
+] as const;
+
+export const codeSceneSchema = z.object({
+  ...sceneBase,
+  type: z.literal("code"),
+  heading: z.string().optional(),
+  language: z.enum(codeLanguages),
+  code: z.string().min(1),
+  // 1-based line numbers to emphasise.
+  highlightLines: z.array(z.number().int().positive()).optional(),
+});
+
+export const imageSceneSchema = z.object({
+  ...sceneBase,
+  type: z.literal("image"),
+  heading: z.string().optional(),
+  // File inside the project folder, e.g. "diagram.svg". PNG, JPG, WebP or SVG.
+  src: z
+    .string()
+    .min(1)
+    .regex(/\.(png|jpe?g|webp|svg)$/i, "src must be a .png, .jpg, .webp or .svg file")
+    .refine((v) => !v.includes("..") && !/^([a-z]+:|\/|\\)/i.test(v), "src must be a relative path inside the project folder"),
+});
+
+export const chartSceneSchema = z.object({
+  ...sceneBase,
+  type: z.literal("chart"),
+  heading: z.string().optional(),
+  kind: z.enum(["bar", "line"]),
+  data: z
+    .array(z.object({ label: z.string(), value: z.number() }))
+    .min(1, "chart needs at least one data point"),
+  // Shown after values, e.g. "/s" or "%".
+  unit: z.string().optional(),
+});
+
 export const sceneSchema = z.discriminatedUnion("type", [
   titleSceneSchema,
   bulletsSceneSchema,
+  codeSceneSchema,
+  imageSceneSchema,
+  chartSceneSchema,
 ]);
 
 export const scenesFileSchema = z
@@ -44,10 +86,29 @@ export const scenesFileSchema = z
         });
       }
       seen.add(scene.id);
+      if (scene.type === "code" && scene.highlightLines) {
+        const lines = scene.code.split("\n").length;
+        for (const n of scene.highlightLines) {
+          if (n > lines) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["scenes", i, "highlightLines"],
+              message: `line ${n} does not exist (code has ${lines} lines)`,
+            });
+          }
+        }
+      }
+      if (scene.type === "chart" && scene.kind === "line" && scene.data.length < 2) {
+        ctx.addIssue({ code: "custom", path: ["scenes", i, "data"], message: "a line chart needs at least two points" });
+      }
     });
   });
 
 export type TitleScene = z.infer<typeof titleSceneSchema>;
 export type BulletsScene = z.infer<typeof bulletsSceneSchema>;
+export type CodeScene = z.infer<typeof codeSceneSchema>;
+export type ImageScene = z.infer<typeof imageSceneSchema>;
+export type ChartScene = z.infer<typeof chartSceneSchema>;
+export type CodeLanguage = (typeof codeLanguages)[number];
 export type Scene = z.infer<typeof sceneSchema>;
 export type ScenesFile = z.infer<typeof scenesFileSchema>;

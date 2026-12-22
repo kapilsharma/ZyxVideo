@@ -65,6 +65,8 @@ export const cleanWords = (captions: RawCaption[]): { words: Word[]; usedDtw: bo
       words.push({ text, startMs: at, endMs: usedDtw ? at : c.endMs });
     }
   }
+  // Whisper sometimes wraps a sentence in quotes; captions should not show them.
+  for (const w of words) w.text = w.text.replace(/["“”]/g, "");
   // Keep starts strictly increasing (DTW can tie), then derive ends.
   for (let k = 1; k < words.length; k++) {
     words[k].startMs = Math.max(words[k].startMs, words[k - 1].startMs + 1);

@@ -25,6 +25,8 @@ export const Captions: React.FC<{ words: Word[] }> = ({ words }) => {
           endMs: w.endMs,
           timestampMs: null,
           confidence: null,
+          // Start a new caption line after each sentence.
+          pageBreakAfter: /[.!?]$/.test(w.text),
         })),
         combineTokensWithinMilliseconds: COMBINE_MS,
         breakOnSilenceAfterMilliseconds: 600,

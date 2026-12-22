@@ -1,18 +1,18 @@
 # Status
 Last updated: 2026-12-22
 Done:
-- Steps 1-3 (skeleton, Title + Bullets, validate/render scripts).
-- ADR 7: whisper.cpp 1.9.2 + base.en via @remotion/install-whisper-cpp works under App Control.
-- Step 4: `npm run captions` -> words.json (DTW word times); scene timing from narration alignment (ADR 8); Bullets reveal when spoken; word-highlighted Captions.tsx; stale words.json and narration mismatches fail validation naming the scene.
-Working: `npm run captions -- demo && npm run validate -- demo && npm run render:draft -- demo` -> out/demo-draft.mp4 (h264 1280x720 @ 30 fps, AAC, 20.2 s). Verified with a Windows TTS test voice (`npm run test-voice -- demo --force`).
-Checks: 7/7 spot-checked frames show the spoken word highlighted; bullets appear on "decouples"/"absorbs"/"retries"; all scenes within narration + 1 s.
+- Steps 1-5. All five scene types (title, bullets, code, image, chart bar/line), schema in ADR 9.
+- Demo "What is a message queue?": 9 scenes, 84.1 s, every type at least once (projects/demo/script.md).
+- Timing from Whisper DTW + narration alignment (ADR 8); word-highlighted captions that break at sentence ends.
+Working: `npm run captions -- demo && npm run validate -- demo && npm run render:draft -- demo` -> out/demo-draft.mp4 (h264 1280x720 @ 30 fps, AAC, 84.08 s). Verified with the Windows TTS test voice.
+Checks: one frame per scene reviewed; captions highlight the spoken word in 9/9; code highlight lines and chart axes correct.
 Broken or fragile:
-- Only verified on a TTS voice; a real recording (breaths, "um", varied pace) is untested.
-- Word end times are estimates (next word start, capped by length).
-- Caption pages can break mid-sentence ("on the queue, and the").
+- Only verified on a TTS voice; a real recording is untested.
+- Scene s6 is 1.12 s longer than its narration (pause in the test voice): a warning, just over the 1 s limit.
+- Regex highlighter: multi-line strings/comments are not handled.
 - Frame 0 of title scenes is blank (fade-in).
-- Preview reads props once; restart it after editing scenes.json.
-- whisper.cpp pinned at 1.9.2 (later releases lack the Windows zip the installer uses).
-Next step: Step 5, Code, Image and 2D Chart scenes, and the 60-90 s "What is a message queue?" demo.
-Render times: draft 720p, 20.2 s video: 36.1 s. Draft 720p, 12 s video: 63 s (incl. one-off Chrome download). Full 1080p: not yet run. Transcribe 20 s of audio: ~6 s.
-Decisions needing Kapil: Record projects/demo/voice.mp3 once the step 5 script is final (re-run npm run captions after).
+- Preview reads props once; restart after editing scenes.json.
+- whisper.cpp pinned at 1.9.2.
+Next step: Step 6, correction loop (needs Kapil's notes, ideally on his own recording), then the full 1080p render + ffprobe acceptance check.
+Render times: draft 720p, 84 s demo: 172-238 s. Draft 720p, 20 s: 36 s. Full 1080p: not yet run. Transcribe 84 s of audio: 67 s.
+Decisions needing Kapil: Record projects/demo/voice.mp3 from projects/demo/script.md, then run npm run captions -- demo.

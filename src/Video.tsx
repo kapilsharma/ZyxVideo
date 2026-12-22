@@ -24,7 +24,7 @@ export const Video: React.FC<VideoProps> = ({ project, spec, timeline, words }) 
     <AbsoluteFill style={{ bottom: theme.captionBand }}>
       {timeline.scenes.map((timed, i) => (
         <Sequence key={timed.id} name={timed.id} from={timed.from} durationInFrames={timed.durationInFrames}>
-          <SceneView scene={spec.scenes[i]} timed={timed} />
+          <SceneView scene={spec.scenes[i]} timed={timed} project={project} />
         </Sequence>
       ))}
     </AbsoluteFill>

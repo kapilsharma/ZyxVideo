@@ -2,16 +2,29 @@ import React from "react";
 import type { Scene } from "../schema";
 import type { TimedScene } from "../timing";
 import { Bullets } from "./Bullets";
+import { Chart } from "./Chart";
+import { Code } from "./Code";
+import { Image } from "./Image";
 import { Title } from "./Title";
 
 // One case per scene type. TypeScript fails the build if a schema type has no component.
 // `timed` has the scene's own length and its spoken words (frames relative to the scene).
-export const SceneView: React.FC<{ scene: Scene; timed: TimedScene }> = ({ scene, timed }) => {
+export const SceneView: React.FC<{ scene: Scene; timed: TimedScene; project: string }> = ({
+  scene,
+  timed,
+  project,
+}) => {
   switch (scene.type) {
     case "title":
       return <Title scene={scene} />;
     case "bullets":
       return <Bullets scene={scene} timed={timed} />;
+    case "code":
+      return <Code scene={scene} />;
+    case "image":
+      return <Image scene={scene} project={project} />;
+    case "chart":
+      return <Chart scene={scene} />;
     default: {
       const unhandled: never = scene;
       throw new Error(`No component for scene type: ${JSON.stringify(unhandled)}`);

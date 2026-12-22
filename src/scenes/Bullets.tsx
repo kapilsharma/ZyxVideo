@@ -4,6 +4,7 @@ import type { BulletsScene } from "../schema";
 import { tokenize, wordsMatch } from "../text";
 import { theme } from "../theme";
 import type { SceneWord, TimedScene } from "../timing";
+import { SceneHeading } from "./SceneHeading";
 
 // When each item appears (frame, relative to the scene): at the first spoken word that
 // matches one of the item's own words, in order. Items never mentioned in the narration
@@ -40,13 +41,10 @@ export const Bullets: React.FC<{ scene: BulletsScene; timed: TimedScene }> = ({ 
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const reveals = revealFrames(scene.items, timed.words, timed.durationInFrames, fps);
-  const headingIn = interpolate(frame, [0, fps * 0.4], [0, 1], { extrapolateRight: "clamp" });
 
   return (
     <AbsoluteFill style={{ padding: theme.padding, justifyContent: "center" }}>
-      <div style={{ fontSize: 88, fontWeight: 700, color: theme.text, marginBottom: 64, opacity: headingIn }}>
-        {scene.heading}
-      </div>
+      <SceneHeading text={scene.heading} marginBottom={56} />
       {scene.items.map((item, i) => {
         const t = interpolate(frame, [reveals[i], reveals[i] + fps * 0.35], [0, 1], {
           extrapolateLeft: "clamp",
