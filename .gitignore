@@ -18,12 +18,10 @@ Thumbs.db
 *.log
 .env
 
-# Voice recordings are personal and stay local; words.json is generated from them.
-projects/*/voice.*
-projects/*/words.json
+# All video projects stay local (scripts, recordings, words.json, trimmed audio).
+# A sample lives in examples/demo/; visual-check assets in tests/visual/assets/.
+projects/
 
-# Trimmed copies of recordings (silence trimming, ADR 13).
-projects/*/*.trimmed.*
 
 # Written by npm run preview (live props for Remotion Studio).
 src/generated/*.json

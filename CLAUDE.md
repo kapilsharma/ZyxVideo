@@ -7,7 +7,8 @@ Goal: turn projects/<name>/scenes.json + voice.mp3 into out/<name>.mp4 using Rem
 - Scene timing comes from words.json (Whisper). Never hardcode durations.
 - Local and open-source only. No paid APIs, no downloading third-party video.
 - Keep dependencies minimal. Ask before adding any new one.
-- Every scene type needs: a component in src/scenes, a schema entry, a sample in projects/demo.
+- Every scene type needs: a component in src/scenes, a schema entry, a sample in examples/demo (tracked copy of the demo; keep projects/demo in step), and a check in tests/visual/fixture.ts.
+- projects/ is gitignored: Kapil's video projects (scripts, recordings, words.json) never go to the public repo.
 - Windows 11 is the target machine. Prefer Node scripts over shell scripts. Pass render props via files, not inline JSON.
 - Prefer small, working steps. After each step run: npm run validate -- demo && npm run render:draft -- demo
 - Record every decision taken in chat as a one-line summary in localdocs/decisions.md (newest at the bottom). Architecture-level decisions also get an ADR in docs/adr/.

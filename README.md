@@ -29,9 +29,10 @@ npm run test:visual            # renders 11 check frames of a fixture and compar
 
 A project is a folder: `projects/<name>/` with `scenes.json`, the voice file, any images, and the generated `words.json`. Re-run `captions` after every new recording; `validate` refuses a stale `words.json`.
 
-**Voice recordings are not in git** (`projects/*/voice.*` and `words.json` are gitignored). To render the demo from a fresh clone, record `projects/demo/script.md` as `projects/demo/voice.mp3` (any quiet room; a phone or headset mic beats a laptop mic). Or create a test voice with the built-in Windows voice:
+**`projects/` is not in git**: your videos (scripts, recordings, `words.json`) stay on your machine. A sample project is in `examples/demo/`. To try it, copy it to `projects/demo/`, then record its `script.md` as `projects/demo/voice.mp3` (any quiet room; a phone or headset mic beats a laptop mic), or create a test voice with the built-in Windows voice:
 
 ```bash
+cp -r examples/demo projects/demo
 npm run test-voice -- demo     # TEST ONLY: Windows TTS reads the narrations into voice.mp3
 npm run captions -- demo
 ```
@@ -77,7 +78,7 @@ A `table` scene compares options: the header shows first, then each row appears 
 
 A `flow` scene is an animated diagram: each box appears when its label is spoken, arrows draw themselves once both ends are visible (or on their label), then small packets travel along them. Arrows in both directions between two nodes curve apart automatically (`bend` sets a curve by hand), and a highlight lights up a path when its `cue` is spoken while the rest dims.
 
-`projects/demo` uses every type ("What is a message queue?", ~76 s with a real recording).
+`examples/demo` uses every type ("What is a message queue?", ~76 s with a real recording).
 
 ## Architecture
 
@@ -112,6 +113,7 @@ The contract is `src/schema.ts` (Zod). Adding a scene type takes a schema entry,
 | 20 | Faster iteration: live preview and per-scene drafts |
 | 21 | Render-level visual checks |
 | 22 | Drawn 3D bar charts (phase 3) |
+| 23 | All of `projects/` stays local; sample in `examples/demo/` |
 
 ## What works
 

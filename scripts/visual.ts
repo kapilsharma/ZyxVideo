@@ -24,8 +24,13 @@ const frames = checks.map((c) => {
   return s!.from + Math.min(s!.durationInFrames - 1, Math.round(s!.durationInFrames * c.at));
 });
 
-// Silent audio track for the fixture (the renderer expects one).
-const audio = path.join(PROJECTS_DIR, PROJECT, AUDIO);
+// projects/ is gitignored: copy the fixture's assets from tests/visual/assets into
+// projects/_visual (Remotion serves files from projects/), and make a silent audio track.
+const fixtureDir = path.join(PROJECTS_DIR, PROJECT);
+fs.mkdirSync(fixtureDir, { recursive: true });
+const ASSETS = path.join(ROOT, "tests", "visual", "assets");
+for (const f of fs.readdirSync(ASSETS)) fs.copyFileSync(path.join(ASSETS, f), path.join(fixtureDir, f));
+const audio = path.join(fixtureDir, AUDIO);
 if (!fs.existsSync(audio)) {
   const secs = Math.ceil(timeline.durationInFrames / spec.fps) + 1;
   run(FFMPEG, ["-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono", "-t", String(secs), "-c:a", "libmp3lame", "-b:a", "32k", audio]);
