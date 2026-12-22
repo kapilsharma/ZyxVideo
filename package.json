@@ -15,7 +15,8 @@
     "render:draft": "tsx scripts/render.ts --draft",
     "captions": "tsx scripts/transcribe.ts",
     "test-voice": "tsx scripts/test-voice.ts",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "test": "tsx --test \"tests/**/*.test.ts\""
   },
   "dependencies": {
     "@remotion/captions": "4.0.551",

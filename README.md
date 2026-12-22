@@ -22,6 +22,7 @@ npm run validate -- demo       # checks scenes.json and prints the timeline deri
 npm run render:draft -- demo   # out/demo-draft.mp4 at 1280x720 (fast)
 npm run render -- demo         # out/demo.mp4 at 1920x1080
 npm run preview -- demo        # Remotion Studio in the browser
+npm test                       # unit tests for timing, captions and cues (no Whisper, no render)
 ```
 
 A project is a folder: `projects/<name>/` with `scenes.json`, the voice file, any images, and the generated `words.json`. Re-run `captions` after every new recording; `validate` refuses a stale `words.json`.
@@ -97,7 +98,7 @@ Verified on 2026-12-22 on the target machine (Windows 11, 4 cores, 16 GB RAM) wi
 
 ## What is fragile
 
-- **No automated tests.** Alignment and timing were verified by frame checks and silence detection, not by a test suite.
+- **Tests cover the timing logic only** (48 unit tests: alignment, scene boundaries, caption timing, Whisper clean-up, bullet cues). Scene components and rendering are checked by looking at frames, not by tests.
 - **whisper.cpp is pinned to 1.9.2** and needs a folder workaround (`Release/` → `build/bin/`). Later releases do not ship the Windows zip the installer expects (ADR 7).
 - **DTW timing depends on `--no-flash-attn`.** Without it, word times can be off by 1.5 s. The transcribe script warns if DTW is missing.
 - **Narration must match the recording:** at least 50% of each scene's words. Ad-libs are not shown in captions (ADR 10).
@@ -110,14 +111,14 @@ Verified on 2026-12-22 on the target machine (Windows 11, 4 cores, 16 GB RAM) wi
 
 In priority order:
 
-1. **Tests for `src/timing.ts` and `scripts/transcribe.ts` `cleanWords`**, with recorded word fixtures (misheard words, numbers, pauses), so changes to alignment cannot silently break timing.
-2. **Silence and filler trimming (F6):** cut long pauses and "um"s from the voice with ffmpeg and shift `words.json` to match. Real recordings have pauses that make scenes drag.
-3. **Caption polish:** a maximum number of characters per line, no single-word lines, and an option for position and size.
-4. **Simple transitions between scenes (F7):** fade or slide, using `@remotion/transitions`.
-5. **Scene types for system design:** an animated flow diagram (boxes and arrows appearing on cue), a comparison table, and a two-column layout.
-6. **Faster iteration:** `preview` that reloads when scenes.json changes, and a per-scene draft render.
-7. **Music bed with ducking under the voice (F8).**
-8. **An optional bigger Whisper model** (`small.en`) for noisy recordings, behind a flag.
+1. **Silence and filler trimming (F6):** cut long pauses and "um"s from the voice with ffmpeg and shift `words.json` to match. Real recordings have pauses that make scenes drag.
+2. **Caption polish:** a maximum number of characters per line, no single-word lines, and an option for position and size.
+3. **Simple transitions between scenes (F7):** fade or slide, using `@remotion/transitions`.
+4. **Scene types for system design:** an animated flow diagram (boxes and arrows appearing on cue), a comparison table, and a two-column layout.
+5. **Faster iteration:** `preview` that reloads when scenes.json changes, and a per-scene draft render.
+6. **Music bed with ducking under the voice (F8).**
+7. **An optional bigger Whisper model** (`small.en`) for noisy recordings, behind a flag.
+8. **Render-level checks:** a test that renders a few stills of a fixture project and compares them with reference images.
 
 ## License
 

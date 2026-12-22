@@ -237,7 +237,8 @@ const timeScriptWords = (
       if (gapHeard > 0) {
         starts[d + t] = words[prevHeard + 1 + Math.floor((t * gapHeard) / k)].startMs;
       } else {
-        const a = prevHeard < 0 ? 0 : words[prevHeard].endMs;
+        // Interpolate from the previous heard word's start (its end can equal the next start).
+        const a = prevHeard < 0 ? 0 : words[prevHeard].startMs;
         const b = startOf(nextHeard);
         starts[d + t] = a + ((b - a) * (t + 1)) / (k + 1);
       }

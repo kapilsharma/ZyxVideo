@@ -23,8 +23,10 @@ Goal: turn projects/<name>/scenes.json + voice.mp3 into out/<name>.mp4 using Rem
 - npm run preview -- <name>
 - npm run render -- <name>
 - npm run render:draft -- <name>
+- npm test        (unit tests: timing, caption timing, cleanWords, cues; ~2 s, no Whisper or render needed)
 
 ## Definition of done for any change
+- `npm test` passes. A change to src/timing.ts, src/cues.ts, src/text.ts or scripts/clean-words.ts comes with a test.
 - Validation passes, the draft render completes, and you describe what you saw in the output frames.
 - Update docs/STATUS.md at the end of each session.
 
