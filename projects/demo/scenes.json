@@ -15,7 +15,7 @@
       "type": "bullets",
       "heading": "Why use one",
       "items": ["Decouples services", "Absorbs traffic spikes", "Retries failed work"],
-      "narration": "There are three main reasons teams add a queue."
+      "narration": "There are three main reasons teams add a queue. It decouples services, it absorbs traffic spikes, and it retries failed work."
     },
     {
       "id": "s3",

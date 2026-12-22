@@ -18,7 +18,8 @@ Goal: turn projects/<name>/scenes.json + voice.mp3 into out/<name>.mp4 using Rem
 
 ## Commands
 - npm run validate -- <name>
-- npm run captions -- <name>
+- npm run captions -- <name>          (voice -> words.json; re-run after any new recording)
+- npm run test-voice -- <name> --force  (TEST ONLY: Windows TTS reads the narrations into voice.mp3)
 - npm run preview -- <name>
 - npm run render -- <name>
 - npm run render:draft -- <name>

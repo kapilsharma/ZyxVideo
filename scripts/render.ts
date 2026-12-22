@@ -7,6 +7,8 @@ import {
   ROOT,
   hasFlag,
   loadProject,
+  loadTimeline,
+  loadWords,
   projectNameFromArgs,
   run,
   runRemotion,
@@ -15,7 +17,10 @@ import {
 
 const draft = hasFlag("--draft");
 const project = loadProject(projectNameFromArgs());
-const propsFile = writePropsFile(project);
+const words = loadWords(project);
+const timeline = loadTimeline(project, words);
+for (const w of timeline.warnings) console.warn(`⚠ ${w}`);
+const propsFile = writePropsFile(project, timeline, words);
 const output = path.join(OUT_DIR, `${project.name}${draft ? "-draft" : ""}.mp4`);
 
 const args = [

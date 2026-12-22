@@ -1,8 +1,11 @@
 // Shared helpers for the npm scripts. Cross-platform: Node APIs only, no shell.
 import { spawnSync } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { scenesFileSchema, type ScenesFile } from "../src/schema";
+import { buildTimeline, TimingError, type Timeline } from "../src/timing";
+import type { Word, WordsFile } from "../src/words";
 
 export const ROOT = path.resolve(import.meta.dirname, "..");
 export const PROJECTS_DIR = path.join(ROOT, "projects");
@@ -72,11 +75,37 @@ export const loadProject = (name: string, opts: { requireVoice?: boolean } = {})
   return { name, dir, spec, voicePath };
 };
 
+export const sha1File = (file: string) =>
+  crypto.createHash("sha1").update(fs.readFileSync(file)).digest("hex");
+
+// Reads projects/<name>/words.json and checks it was made from the current voice file.
+export const loadWords = (project: LoadedProject): Word[] => {
+  const file = path.join(project.dir, "words.json");
+  const hint = `Run: npm run captions -- ${project.name}`;
+  if (!fs.existsSync(file)) fail(`${path.relative(ROOT, file)} not found. ${hint}`);
+  const data = JSON.parse(fs.readFileSync(file, "utf8")) as WordsFile;
+  if (data.voice !== project.spec.voice || data.voiceSha1 !== sha1File(project.voicePath)) {
+    fail(`${path.relative(ROOT, file)} was made from a different recording. ${hint}`);
+  }
+  return data.words;
+};
+
+// Scene timing from words.json. Exits with the failing scene(s) named.
+export const loadTimeline = (project: LoadedProject, words: Word[]): Timeline => {
+  try {
+    return buildTimeline(project.spec, words);
+  } catch (e) {
+    if (e instanceof TimingError) fail(e.message);
+    throw e;
+  }
+};
+
 // Props go through a file: inline JSON loses its quotes on the Windows command line.
-export const writePropsFile = (project: LoadedProject): string => {
+export const writePropsFile = (project: LoadedProject, timeline: Timeline, words: Word[]): string => {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const file = path.join(OUT_DIR, `${project.name}.props.json`);
-  fs.writeFileSync(file, JSON.stringify({ project: project.name, spec: project.spec }, null, 2));
+  const props = { project: project.name, spec: project.spec, timeline, words };
+  fs.writeFileSync(file, JSON.stringify(props));
   return file;
 };
 

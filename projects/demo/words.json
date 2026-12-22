@@ -1,0 +1,263 @@
+{
+ "version": 1,
+ "voice": "voice.mp3",
+ "voiceSha1": "e29b6ef895aa327913de440bd6741736b097ef55",
+ "model": "base.en",
+ "words": [
+  {
+   "text": "A",
+   "startMs": 380,
+   "endMs": 600
+  },
+  {
+   "text": "message",
+   "startMs": 660,
+   "endMs": 940
+  },
+  {
+   "text": "queue",
+   "startMs": 940,
+   "endMs": 1180
+  },
+  {
+   "text": "lets",
+   "startMs": 1180,
+   "endMs": 1440
+  },
+  {
+   "text": "two",
+   "startMs": 1440,
+   "endMs": 1800
+  },
+  {
+   "text": "services",
+   "startMs": 1860,
+   "endMs": 2240
+  },
+  {
+   "text": "talk",
+   "startMs": 2240,
+   "endMs": 2480
+  },
+  {
+   "text": "without",
+   "startMs": 2480,
+   "endMs": 2980
+  },
+  {
+   "text": "waiting",
+   "startMs": 2980,
+   "endMs": 3200
+  },
+  {
+   "text": "for",
+   "startMs": 3200,
+   "endMs": 3380
+  },
+  {
+   "text": "each",
+   "startMs": 3380,
+   "endMs": 3680
+  },
+  {
+   "text": "other.",
+   "startMs": 3680,
+   "endMs": 4250
+  },
+  {
+   "text": "There",
+   "startMs": 4940,
+   "endMs": 5080
+  },
+  {
+   "text": "are",
+   "startMs": 5080,
+   "endMs": 5340
+  },
+  {
+   "text": "three",
+   "startMs": 5340,
+   "endMs": 5540
+  },
+  {
+   "text": "main",
+   "startMs": 5540,
+   "endMs": 5920
+  },
+  {
+   "text": "reasons",
+   "startMs": 5920,
+   "endMs": 6320
+  },
+  {
+   "text": "teams",
+   "startMs": 6320,
+   "endMs": 6620
+  },
+  {
+   "text": "add",
+   "startMs": 6620,
+   "endMs": 6740
+  },
+  {
+   "text": "a",
+   "startMs": 6740,
+   "endMs": 6960
+  },
+  {
+   "text": "queue.",
+   "startMs": 6980,
+   "endMs": 7550
+  },
+  {
+   "text": "It",
+   "startMs": 8160,
+   "endMs": 8260
+  },
+  {
+   "text": "decouples",
+   "startMs": 8260,
+   "endMs": 8940
+  },
+  {
+   "text": "services,",
+   "startMs": 8940,
+   "endMs": 9720
+  },
+  {
+   "text": "it",
+   "startMs": 9900,
+   "endMs": 10160
+  },
+  {
+   "text": "absorbs",
+   "startMs": 10160,
+   "endMs": 10720
+  },
+  {
+   "text": "traffic",
+   "startMs": 10720,
+   "endMs": 11100
+  },
+  {
+   "text": "spikes,",
+   "startMs": 11100,
+   "endMs": 11740
+  },
+  {
+   "text": "and",
+   "startMs": 12020,
+   "endMs": 12140
+  },
+  {
+   "text": "it",
+   "startMs": 12140,
+   "endMs": 12360
+  },
+  {
+   "text": "retries",
+   "startMs": 12360,
+   "endMs": 12940
+  },
+  {
+   "text": "failed",
+   "startMs": 12940,
+   "endMs": 13280
+  },
+  {
+   "text": "work.",
+   "startMs": 13280,
+   "endMs": 13780
+  },
+  {
+   "text": "The",
+   "startMs": 14600,
+   "endMs": 14880
+  },
+  {
+   "text": "producer",
+   "startMs": 14880,
+   "endMs": 15340
+  },
+  {
+   "text": "drops",
+   "startMs": 15340,
+   "endMs": 15560
+  },
+  {
+   "text": "a",
+   "startMs": 15560,
+   "endMs": 15780
+  },
+  {
+   "text": "message",
+   "startMs": 15820,
+   "endMs": 16080
+  },
+  {
+   "text": "on",
+   "startMs": 16080,
+   "endMs": 16200
+  },
+  {
+   "text": "the",
+   "startMs": 16200,
+   "endMs": 16440
+  },
+  {
+   "text": "queue,",
+   "startMs": 16440,
+   "endMs": 17010
+  },
+  {
+   "text": "and",
+   "startMs": 17100,
+   "endMs": 17220
+  },
+  {
+   "text": "the",
+   "startMs": 17220,
+   "endMs": 17520
+  },
+  {
+   "text": "consumer",
+   "startMs": 17520,
+   "endMs": 17960
+  },
+  {
+   "text": "picks",
+   "startMs": 17960,
+   "endMs": 18160
+  },
+  {
+   "text": "it",
+   "startMs": 18160,
+   "endMs": 18300
+  },
+  {
+   "text": "up",
+   "startMs": 18300,
+   "endMs": 18500
+  },
+  {
+   "text": "when",
+   "startMs": 18500,
+   "endMs": 18620
+  },
+  {
+   "text": "it",
+   "startMs": 18620,
+   "endMs": 18780
+  },
+  {
+   "text": "is",
+   "startMs": 18780,
+   "endMs": 19020
+  },
+  {
+   "text": "ready.",
+   "startMs": 19020,
+   "endMs": 19590
+  }
+ ]
+}

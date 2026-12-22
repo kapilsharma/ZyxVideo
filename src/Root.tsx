@@ -1,6 +1,5 @@
 import React from "react";
 import { Composition } from "remotion";
-import { buildTimeline } from "./timing";
 import { Video, type VideoProps } from "./Video";
 
 // Real props always come from a props file written by scripts/render.ts or scripts/preview.ts.
@@ -21,6 +20,14 @@ const defaultProps: VideoProps = {
       },
     ],
   },
+  timeline: {
+    scenes: [
+      { id: "empty", from: 0, durationInFrames: 90, words: [], narrationMs: { start: 0, end: 0 }, matchRatio: 1 },
+    ],
+    durationInFrames: 90,
+    warnings: [],
+  },
+  words: [],
 };
 
 export const RemotionRoot: React.FC = () => (
@@ -30,11 +37,11 @@ export const RemotionRoot: React.FC = () => (
     width={1920}
     height={1080}
     fps={30}
-    durationInFrames={1}
+    durationInFrames={90}
     defaultProps={defaultProps}
     calculateMetadata={({ props }) => ({
       fps: props.spec.fps,
-      durationInFrames: buildTimeline(props.spec).durationInFrames,
+      durationInFrames: props.timeline.durationInFrames,
     })}
   />
 );

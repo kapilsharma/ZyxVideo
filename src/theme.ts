@@ -9,4 +9,6 @@ export const theme = {
   fontFamily: '"Segoe UI", "Helvetica Neue", Arial, sans-serif',
   monoFamily: '"Cascadia Code", Consolas, "Courier New", monospace',
   padding: 120,
+  // Height reserved at the bottom of the frame for captions; scenes lay out above it.
+  captionBand: 200,
 } as const;
