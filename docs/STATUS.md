@@ -13,6 +13,6 @@ Broken or fragile:
 - Frame 0 of title scenes is blank (fade-in).
 - Preview reads props once; restart after editing scenes.json.
 - whisper.cpp pinned at 1.9.2.
-Next step: Step 6, correction loop (needs Kapil's notes, ideally on his own recording), then the full 1080p render + ffprobe acceptance check.
-Render times: draft 720p, 84 s demo: 172-238 s. Draft 720p, 20 s: 36 s. Full 1080p: not yet run. Transcribe 84 s of audio: 67 s.
+Next step: Step 6, correction loop: waiting for Kapil's recording and his notes on out/demo.mp4.
+Render times: draft 720p, 84 s demo: 172-238 s. Draft 720p, 20 s: 36 s. Full 1080p, 84 s demo: 295 s (out/demo.mp4, ffprobe: h264 1920x1080 @ 30/1, AAC 48 kHz stereo, 84.08 s, 6.9 MB). Transcribe 84 s of audio: 67 s.
 Decisions needing Kapil: Record projects/demo/voice.mp3 from projects/demo/script.md, then run npm run captions -- demo.
