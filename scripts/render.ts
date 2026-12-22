@@ -1,10 +1,15 @@
 // npm run render -- <name>        -> out/<name>.mp4        (1920x1080)
 // npm run render:draft -- <name>  -> out/<name>-draft.mp4  (1280x720, faster)
+// Add --scene <id> (or --scene <id1>,<id2>) to render only those scenes, with their audio:
+//   npm run render:draft -- demo --scene s3   -> out/demo-s3-draft.mp4
 import path from "node:path";
+import { sceneFrameRange } from "../src/frames";
 import {
   FFPROBE,
   OUT_DIR,
   ROOT,
+  fail,
+  flagValue,
   hasFlag,
   loadProject,
   prepareProject,
@@ -22,7 +27,18 @@ if (prepared.trim) {
   console.log(`Trimmed ${(prepared.trim.removedMs / 1000).toFixed(1)}s of silence (${prepared.trim.cuts.length} cuts) -> ${prepared.audio}`);
 }
 const propsFile = writePropsFile(project, prepared);
-const output = path.join(OUT_DIR, `${project.name}${draft ? "-draft" : ""}.mp4`);
+const sceneArg = flagValue("--scene");
+const sceneIds = sceneArg ? sceneArg.split(",").map((s) => s.trim()).filter(Boolean) : [];
+let range: { first: number; last: number } | null = null;
+if (sceneArg !== undefined) {
+  try {
+    range = sceneFrameRange(prepared.timeline, sceneIds);
+  } catch (e) {
+    fail((e as Error).message);
+  }
+}
+const suffix = `${sceneIds.length ? `-${sceneIds.join("-")}` : ""}${draft ? "-draft" : ""}`;
+const output = path.join(OUT_DIR, `${project.name}${suffix}.mp4`);
 
 const args = [
   "render",
@@ -34,6 +50,10 @@ const args = [
 ];
 // 1920 * 2/3 = 1280, 1080 * 2/3 = 720.
 if (draft) args.push("--scale=0.6666666666666666", "--crf=28");
+if (range) {
+  args.push(`--frames=${range.first}-${range.last}`);
+  console.log(`Scenes ${sceneIds.join(", ")}: frames ${range.first}-${range.last} (${((range.first) / 30).toFixed(2)}s-${((range.last + 1) / 30).toFixed(2)}s)`);
+}
 
 console.log(`Rendering ${draft ? "draft (720p)" : "full (1080p)"}: ${path.relative(ROOT, output)}`);
 const started = Date.now();

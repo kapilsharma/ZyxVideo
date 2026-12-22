@@ -24,3 +24,6 @@ projects/*/words.json
 
 # Trimmed copies of recordings (silence trimming, ADR 13).
 projects/*/*.trimmed.*
+
+# Written by npm run preview (live props for Remotion Studio).
+src/generated/*.json

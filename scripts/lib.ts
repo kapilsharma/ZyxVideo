@@ -18,14 +18,36 @@ const exe = (name: string) => (process.platform === "win32" ? `${name}.exe` : na
 export const FFMPEG = path.join(COMPOSITOR_DIR, exe("ffmpeg"));
 export const FFPROBE = path.join(COMPOSITOR_DIR, exe("ffprobe"));
 
+// In watch mode (npm run preview) a problem must not end the process: fail() throws instead.
+export class FailError extends Error {}
+let throwOnFail = false;
+export const setThrowOnFail = (on: boolean) => {
+  throwOnFail = on;
+};
+
 export const fail = (message: string): never => {
+  if (throwOnFail) throw new FailError(message);
   console.error(`\n✖ ${message}\n`);
   process.exit(1);
 };
 
-// First argument that is not a --flag, e.g. `npm run render -- demo`.
+// Flags that take a value as the next argument (`--scene s3`); `--scene=s3` also works.
+const VALUE_FLAGS = new Set(["--scene"]);
+
+// Value of `--name=value` or `--name value`, if given.
+export const flagValue = (flag: string): string | undefined => {
+  const args = process.argv.slice(2);
+  for (let i = 0; i < args.length; i++) {
+    if (args[i].startsWith(`${flag}=`)) return args[i].slice(flag.length + 1);
+    if (args[i] === flag) return args[i + 1];
+  }
+  return undefined;
+};
+
+// First argument that is not a --flag (or a flag's value), e.g. `npm run render -- demo`.
 export const projectNameFromArgs = (): string => {
-  const name = process.argv.slice(2).find((a) => !a.startsWith("--"));
+  const args = process.argv.slice(2);
+  const name = args.find((a, i) => !a.startsWith("--") && !VALUE_FLAGS.has(args[i - 1]));
   if (!name) fail("Missing project name. Usage: npm run <script> -- <name>");
   if (!/^[a-zA-Z0-9_-]+$/.test(name!)) fail(`Invalid project name "${name}"`);
   return name!;

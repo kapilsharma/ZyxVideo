@@ -1,10 +1,11 @@
 import React from "react";
 import { Composition } from "remotion";
+import { loadPreviewProps } from "./preview-data";
 import { Video, type VideoProps } from "./Video";
 
-// Real props always come from a props file written by scripts/render.ts or scripts/preview.ts.
-// These defaults only keep the composition valid when nothing is passed.
-const defaultProps: VideoProps = {
+// Renders get their props from a props file (scripts/render.ts). Studio uses the live preview
+// props written by scripts/preview.ts; the placeholder only keeps the composition valid.
+const placeholderProps: VideoProps = {
   project: "demo",
   spec: {
     title: "No project loaded",
@@ -32,6 +33,8 @@ const defaultProps: VideoProps = {
   },
   audio: "voice.mp3",
 };
+
+const defaultProps: VideoProps = loadPreviewProps() ?? placeholderProps;
 
 export const RemotionRoot: React.FC = () => (
   <Composition

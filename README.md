@@ -2,7 +2,7 @@
 
 Turns `projects/<name>/scenes.json` plus a voice recording into `out/<name>.mp4` (1080p, 30 fps, H.264) with word-synced burned-in captions. It uses [Remotion](https://www.remotion.dev/) (React + TypeScript) and a local [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Everything runs locally, with no API keys.
 
-> Phase 1 is complete: a one-day experiment built with Claude Code. See [What works](#what-works), [What is fragile](#what-is-fragile) and [What to build next](#what-to-build-next). Current state: `docs/STATUS.md`. Design decisions: `docs/adr/`.
+> Phase 1 is complete: a one-day experiment built with Claude Code. See [What works](#what-works), [What is fragile](#what-is-fragile) and [What to build next](#what-to-build-next). Current state: `docs/STATUS.md`. Design decisions: `docs/adr/`. Cost of long videos: `docs/cost.md`.
 
 ## Install
 
@@ -20,8 +20,9 @@ On first use, `npm run captions` downloads whisper.cpp 1.9.2 (~20 MB) and the `b
 npm run captions -- demo       # projects/demo/voice.mp3 -> words.json (word timestamps)
 npm run validate -- demo       # checks scenes.json and prints the timeline derived from speech
 npm run render:draft -- demo   # out/demo-draft.mp4 at 1280x720 (fast)
+npm run render:draft -- demo --scene s3   # just one scene (or s3,s5), with audio: seconds, not minutes
 npm run render -- demo         # out/demo.mp4 at 1920x1080
-npm run preview -- demo        # Remotion Studio in the browser
+npm run preview -- demo        # Remotion Studio in the browser; reloads itself when scenes.json, words.json, the voice or images change
 npm test                       # unit tests for timing, captions and cues (no Whisper, no render)
 ```
 
@@ -106,6 +107,7 @@ The contract is `src/schema.ts` (Zod). Adding a scene type takes a schema entry,
 | 17 | Comparison table scene |
 | 18 | Two-column (split) scene; caption band layout fix |
 | 19 | Curved arrows and path highlighting in flow diagrams |
+| 20 | Faster iteration: live preview and per-scene drafts |
 
 ## What works
 
@@ -124,25 +126,24 @@ Verified on 2026-12-22 on the target machine (Windows 11, 4 cores, 16 GB RAM) wi
 
 ## What is fragile
 
-- **Tests cover the timing logic only** (166 unit tests: alignment, scene boundaries, caption timing and line splitting, Whisper clean-up, bullet cues, silence trimming, transitions, flow diagrams, tables, split panels, scene layout). Scene components and rendering are checked by looking at frames, not by tests.
+- **Tests cover the timing logic only** (172 unit tests: alignment, scene boundaries, caption timing and line splitting, Whisper clean-up, bullet cues, silence trimming, transitions, flow diagrams, tables, split panels, scene layout, per-scene ranges). Scene components and rendering are checked by looking at frames, not by tests.
 - **whisper.cpp is pinned to 1.9.2** and needs a folder workaround (`Release/` → `build/bin/`). Later releases do not ship the Windows zip the installer expects (ADR 7).
 - **DTW timing depends on `--no-flash-attn`.** Without it, word times can be off by 1.5 s. The transcribe script warns if DTW is missing.
 - **Narration must match the recording:** at least 50% of each scene's words. Ad-libs are not shown in captions (ADR 10).
 - **The syntax highlighter is regex-based:** multi-line strings and block comments are not handled.
 - **Silence trimming depends on the noise threshold:** in a noisy room, set `thresholdDb` higher or pauses will not be detected. Cuts are hard edits (no crossfade).
 - **Fonts are Windows fonts** (Segoe UI, Cascadia Code). Rendering on macOS or Linux falls back to other fonts.
-- **Small polish gaps:** captions are a single line and can split a number phrase ("twelve / hundred"), frame 0 of a title scene is blank (fade-in), and `preview` must be restarted after editing scenes.json.
+- **Small polish gaps:** captions are a single line and can split a number phrase ("twelve / hundred"), and frame 0 of a title scene is blank (fade-in).
 - **Low free RAM:** renders use concurrency 2; do not render and transcribe at the same time.
 
 ## What to build next
 
 In priority order:
 
-1. **Faster iteration:** `preview` that reloads when scenes.json changes, and a per-scene draft render.
-2. **Music bed with ducking under the voice (F8).**
-3. **An optional bigger Whisper model** (`small.en`) for noisy recordings, behind a flag.
-4. **Render-level checks:** a test that renders a few stills of a fixture project and compares them with reference images.
-5. **Filler-word removal ("um", "uh"):** needs a transcription setting or model that keeps fillers, since `base.en` usually drops them.
+1. **Music bed with ducking under the voice (F8).**
+2. **An optional bigger Whisper model** (`small.en`) for noisy recordings, behind a flag.
+3. **Render-level checks:** a test that renders a few stills of a fixture project and compares them with reference images.
+4. **Filler-word removal ("um", "uh"):** needs a transcription setting or model that keeps fillers, since `base.en` usually drops them.
 
 ## License
 

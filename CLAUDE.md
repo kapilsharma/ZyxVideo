@@ -21,9 +21,10 @@ Goal: turn projects/<name>/scenes.json + voice.mp3 into out/<name>.mp4 using Rem
 - npm run validate -- <name>
 - npm run captions -- <name>          (voice -> words.json; re-run after any new recording)
 - npm run test-voice -- <name> --force  (TEST ONLY: Windows TTS reads the narrations into voice.mp3)
-- npm run preview -- <name>
+- npm run preview -- <name>          (Studio; reloads itself on project changes)
 - npm run render -- <name>
 - npm run render:draft -- <name>
+- npm run render:draft -- <name> --scene <id>[,<id>]   (only those scenes; use this to check a fix)
 - npm test        (unit tests: timing, caption timing, cleanWords, cues; ~2 s, no Whisper or render needed)
 
 ## Frame-check budget (Claude tokens)
@@ -31,6 +32,7 @@ Each frame read costs about 1.2K tokens; checking every scene of a 10-minute vid
 - Use `npm run validate` output first: match %, timings and warnings cost almost nothing.
 - Read frames only for: scene types or settings that changed, scenes with a warning or match below 80%, and up to 5 caption spot checks.
 - Long videos (over 3 minutes): at most about 15 frames per review round unless Kapil asks for more. Say which scenes were not looked at.
+- After fixing one scene, check it with `--scene <id>` instead of a full draft. See docs/cost.md.
 
 ## Definition of done for any change
 - `npm test` passes. A change to src/timing.ts, src/cues.ts, src/text.ts or scripts/clean-words.ts comes with a test.
