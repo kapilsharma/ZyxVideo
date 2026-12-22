@@ -1,6 +1,18 @@
 import React from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { edgeSegment, FLOW_H, FLOW_W, flowCues, layoutNodes, packetProgress, type Box } from "../flow";
+import {
+  activeHighlight,
+  bezierPoint,
+  edgeBends,
+  edgeCurve,
+  FLOW_H,
+  FLOW_W,
+  flowCues,
+  highlightCues,
+  layoutNodes,
+  packetProgress,
+  type Box,
+} from "../flow";
 import type { FlowNode, FlowNodeKind, FlowScene } from "../schema";
 import { theme } from "../theme";
 import type { TimedScene } from "../timing";
@@ -70,8 +82,16 @@ export const Flow: React.FC<{ scene: FlowScene; timed: TimedScene }> = ({ scene,
   const { fps } = useVideoConfig();
   const boxes = layoutNodes(scene.nodes);
   const { nodeFrames, edgeFrames } = flowCues(scene, timed.words, timed.durationInFrames, fps);
+  const bends = edgeBends(scene.edges);
+  const curves = scene.edges.map((e, k) => edgeCurve(boxes.get(e.from)!, boxes.get(e.to)!, bends[k]));
   const drawFrames = Math.round(fps * 0.45);
   const period = Math.round(fps * 1.4);
+  const hlCues = highlightCues(scene, timed.words, edgeFrames, timed.durationInFrames, fps);
+  const hl = activeHighlight(hlCues, frame);
+  // 0..1 fade-in of the current highlight.
+  const hlT = hl ? interpolate(frame, [hl.start, hl.start + fps * 0.3], [0, 1], clamp) : 0;
+  const onPath = (k: number) => hl !== null && hl.edges.includes(k);
+  const nodeDim = (id: string) => (hl && !hl.nodes.includes(id) ? 1 - 0.65 * hlT : 1);
 
   return (
     <AbsoluteFill style={{ padding: `${theme.padding * 0.6}px ${theme.padding}px`, flexDirection: "column" }}>
@@ -82,50 +102,65 @@ export const Flow: React.FC<{ scene: FlowScene; timed: TimedScene }> = ({ scene,
             <marker id="flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M0,0 L10,5 L0,10 z" fill={theme.muted} />
             </marker>
+            <marker id="flow-arrow-lit" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill={theme.accent} />
+            </marker>
           </defs>
           {scene.edges.map((e, k) => {
-            const seg = edgeSegment(boxes.get(e.from)!, boxes.get(e.to)!);
+            const c = curves[k];
             const start = edgeFrames[k];
             const drawn = interpolate(frame, [start, start + drawFrames], [0, 1], clamp);
             if (drawn === 0) return null;
-            const p = scene.packets ? packetProgress(frame, start + drawFrames, period, k * 0.37) : null;
-            const mx = (seg.x1 + seg.x2) / 2;
-            const my = (seg.y1 + seg.y2) / 2;
-            const vertical = Math.abs(seg.y2 - seg.y1) > Math.abs(seg.x2 - seg.x1);
+            const lit = onPath(k);
+            const dimmed = hl !== null && !lit;
+            // Packets: on every arrow normally; only on the highlighted path while one is active.
+            const p = scene.packets && (!hl || lit) ? packetProgress(frame, start + drawFrames, lit ? Math.round(period * 0.7) : period, k * 0.37) : null;
+            const mid = bezierPoint(c, 0.5);
+            const straight = bends[k] === 0;
+            const vertical = Math.abs(c.y2 - c.y1) > Math.abs(c.x2 - c.x1);
+            // Label: beside a straight arrow, or on the outside of a curve.
+            const away = { x: mid.x - (c.x1 + c.x2) / 2, y: mid.y - (c.y1 + c.y2) / 2 };
+            const awayLen = Math.hypot(away.x, away.y) || 1;
+            const lx = straight ? (vertical ? mid.x + 18 : mid.x) : mid.x + (away.x / awayLen) * 26;
+            const ly = straight ? (vertical ? mid.y + 10 : mid.y - 18) : mid.y + (away.y / awayLen) * 26 + 10;
+            const stroke = lit ? theme.accent : theme.muted;
+            const pt = p !== null ? bezierPoint(c, p) : null;
             return (
-              <g key={k}>
-                <line
-                  x1={seg.x1}
-                  y1={seg.y1}
-                  x2={seg.x2}
-                  y2={seg.y2}
-                  stroke={theme.muted}
-                  strokeWidth={5}
-                  strokeDasharray={`${seg.length} ${seg.length}`}
-                  strokeDashoffset={seg.length * (1 - drawn)}
-                  markerEnd={drawn === 1 ? "url(#flow-arrow)" : undefined}
+              <g key={k} opacity={dimmed ? 1 - 0.6 * hlT : 1}>
+                <path
+                  d={`M${c.x1},${c.y1} Q${c.cx},${c.cy} ${c.x2},${c.y2}`}
+                  fill="none"
+                  stroke={stroke}
+                  strokeWidth={lit ? 5 + 3 * hlT : 5}
+                  strokeDasharray={`${c.length} ${c.length}`}
+                  strokeDashoffset={c.length * (1 - drawn)}
+                  markerEnd={drawn === 1 ? (lit ? "url(#flow-arrow-lit)" : "url(#flow-arrow)") : undefined}
+                  style={lit ? { filter: `drop-shadow(0 0 ${8 * hlT}px ${theme.accent})` } : undefined}
                 />
                 {e.label ? (
                   <text
-                    x={vertical ? mx + 18 : mx}
-                    y={vertical ? my + 10 : my - 18}
-                    textAnchor={vertical ? "start" : "middle"}
+                    x={lx}
+                    y={ly}
+                    textAnchor={straight && vertical ? "start" : "middle"}
                     fontSize={28}
-                    fill={theme.muted}
+                    fontWeight={lit ? 700 : 400}
+                    fill={lit ? theme.text : theme.muted}
                     opacity={drawn}
                   >
                     {e.label}
                   </text>
                 ) : null}
-                {p !== null ? (
-                  <circle cx={seg.x1 + (seg.x2 - seg.x1) * p} cy={seg.y1 + (seg.y2 - seg.y1) * p} r={9} fill={KIND_COLOR[scene.nodes.find((n) => n.id === e.from)!.kind]} />
-                ) : null}
+                {pt ? <circle cx={pt.x} cy={pt.y} r={lit ? 11 : 9} fill={KIND_COLOR[scene.nodes.find((n) => n.id === e.from)!.kind]} /> : null}
               </g>
             );
           })}
           {scene.nodes.map((n, i) => {
             const t = spring({ frame: frame - nodeFrames[i], fps, config: { damping: 200 } });
-            return frame < nodeFrames[i] ? null : <NodeShape key={n.id} node={n} box={boxes.get(n.id)!} t={t} />;
+            return frame < nodeFrames[i] ? null : (
+              <g key={n.id} opacity={nodeDim(n.id)}>
+                <NodeShape node={n} box={boxes.get(n.id)!} t={t} />
+              </g>
+            );
           })}
         </svg>
       </div>

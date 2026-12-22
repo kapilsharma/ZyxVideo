@@ -18,8 +18,9 @@ Transitions (F7, ADR 15): optional fade/slide, per project and per scene; overla
 Flow diagram scene (ADR 16): nodes appear as named, arrows draw once both ends are up (or on their label), packets loop. Demo s2 is now a flow (Producer 6.6 s, Queue 8.1 s, Consumer 9.1 s, "receive" arrow on "receives" 9.7 s) + s2b image (diagram-offline.svg), same recording.
 Comparison table scene (ADR 17): header first, rows on their spoken label, ✓/✗ coloured, highlighted column. Demo s3 is now "Direct call vs queue" (rows at 17.2 / 18.8 / 20.8 s).
 Split scene (ADR 18): two panels (items or image), tones, optional VS badge; items on cue. Demo s7 is now "Happy path vs Crash before ack". Fixed a bug present since step 4: the caption band inset never applied (AbsoluteFill height 100%), so scenes were laid out behind captions; all scenes now sit above the band.
-Tests: `npm test`: 148 unit tests (timing, caption timing, caption lines, cleanWords, cues, trim, transitions), mutation-checked.
+Flow extras (ADR 19): curved arrows (auto for two-way pairs, or "bend") and path highlights on a spoken cue. Demo s2 has a curved receive/ack pair and highlights queue -> consumer on "own pace". Trimmed audio is now AAC (.m4a). Cost review for 10-minute videos: in claude/features.md and CLAUDE.md (frame-check budget).
+Tests: `npm test`: 166 unit tests (timing, caption timing, caption lines, cleanWords, cues, trim, transitions), mutation-checked.
 Broken or fragile: see README "What is fragile" (tests cover timing logic only, not rendering; whisper.cpp pinned 1.9.2 + folder workaround; DTW needs --no-flash-attn; regex highlighter; Windows fonts; blank frame 0 on titles; preview needs a restart).
-Next step: Go/no-go review by Kapil (handover section 12). If continuing: flow diagram extras (curved arrows, path highlight) or faster iteration (README "What to build next").
+Next step: Go/no-go review by Kapil (handover section 12). If continuing: faster iteration (preview reload, per-scene draft), then music bed (README "What to build next").
 Render times: 1080p 76.5 s real-voice demo: 145 s. 720p draft 76.5 s: 100-109 s. 1080p 84 s TTS demo: 295 s. 720p draft 84 s TTS: 172-238 s. Transcribe 76 s real voice: 33 s.
 Decisions needing Kapil: go/no-go.

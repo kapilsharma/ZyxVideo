@@ -38,7 +38,7 @@ export const borderPoint = (b: Box, tx: number, ty: number): { x: number; y: num
   return { x: b.cx + dx * scale, y: b.cy + dy * scale };
 };
 
-// Arrow from box a to box b: border to border, with a small gap at both ends.
+// Straight arrow from box a to box b: border to border, with a small gap at both ends.
 export const edgeSegment = (a: Box, b: Box, gap = 14): Segment => {
   const p = borderPoint(a, b.cx, b.cy);
   const q = borderPoint(b, a.cx, a.cy);
@@ -48,6 +48,53 @@ export const edgeSegment = (a: Box, b: Box, gap = 14): Segment => {
   const g = Math.min(gap, len / 4);
   const s = { x1: p.x + ux * g, y1: p.y + uy * g, x2: q.x - ux * g, y2: q.y - uy * g };
   return { ...s, length: Math.hypot(s.x2 - s.x1, s.y2 - s.y1) };
+};
+
+// A (possibly curved) arrow: quadratic Bézier from (x1,y1) to (x2,y2) with control (cx,cy).
+export type Curve = { x1: number; y1: number; cx: number; cy: number; x2: number; y2: number; length: number };
+
+// Default bend: arrows that have a partner in the opposite direction bow apart (0.25);
+// others stay straight unless the scene sets `bend`.
+export const edgeBends = (edges: FlowScene["edges"]): number[] =>
+  edges.map((e) => e.bend ?? (edges.some((o) => o.from === e.to && o.to === e.from) ? 0.25 : 0));
+
+export const bezierPoint = (c: Curve, t: number): { x: number; y: number } => {
+  const u = 1 - t;
+  return {
+    x: u * u * c.x1 + 2 * u * t * c.cx + t * t * c.x2,
+    y: u * u * c.y1 + 2 * u * t * c.cy + t * t * c.y2,
+  };
+};
+
+// Arrow from box a to box b, bowed to the left of its direction by `bend` x its length
+// (negative bends right). Ends leave the boxes towards the control point, with a gap.
+export const edgeCurve = (a: Box, b: Box, bend = 0, gap = 14): Curve => {
+  const dx = b.cx - a.cx;
+  const dy = b.cy - a.cy;
+  const dist = Math.hypot(dx, dy) || 1;
+  // Normal pointing to the left of a->b (screen coordinates: y grows downwards).
+  const nx = dy / dist;
+  const ny = -dx / dist;
+  const cx = (a.cx + b.cx) / 2 + nx * bend * dist;
+  const cy = (a.cy + b.cy) / 2 + ny * bend * dist;
+  const p = borderPoint(a, cx, cy);
+  const q = borderPoint(b, cx, cy);
+  const step = (from: { x: number; y: number }, to: { x: number; y: number }) => {
+    const l = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+    return { x: from.x + ((to.x - from.x) / l) * gap, y: from.y + ((to.y - from.y) / l) * gap };
+  };
+  const s = step(p, { x: cx, y: cy });
+  const e = step(q, { x: cx, y: cy });
+  const curve = { x1: s.x, y1: s.y, cx, cy, x2: e.x, y2: e.y, length: 0 };
+  // Length by sampling (good to well under 1% for these gentle curves).
+  let len = 0;
+  let prev = bezierPoint(curve, 0);
+  for (let i = 1; i <= 32; i++) {
+    const pt = bezierPoint(curve, i / 32);
+    len += Math.hypot(pt.x - prev.x, pt.y - prev.y);
+    prev = pt;
+  }
+  return { ...curve, length: len };
 };
 
 // When each node and edge appears (frames relative to the scene).
@@ -77,3 +124,32 @@ export const packetProgress = (frame: number, drawnAt: number, period: number, o
   if (frame < drawnAt) return null;
   return (((frame - drawnAt) / period + offset) % 1 + 1) % 1;
 };
+
+// Path highlights: when each one starts (frame) and which edges it lights up (indices).
+// A highlight starts at the first spoken word matching its cue, after every edge on its path
+// is drawn; if the cue is never heard it starts 60% of the way through the time left. Each
+// highlight lasts until the next one starts (or the scene ends).
+export type HighlightCue = { start: number; edges: number[]; nodes: string[] };
+
+export const highlightCues = (scene: FlowScene, words: SceneWord[], edgeFrames: number[], duration: number, fps: number): HighlightCue[] => {
+  let after = 0;
+  return scene.highlights.map((h) => {
+    const edges: number[] = [];
+    for (let n = 1; n < h.path.length; n++) {
+      const k = scene.edges.findIndex(
+        (e) => (e.from === h.path[n - 1] && e.to === h.path[n]) || (e.from === h.path[n] && e.to === h.path[n - 1]),
+      );
+      if (k >= 0) edges.push(k);
+    }
+    const ready = Math.max(after, ...edges.map((k) => edgeFrames[k] + Math.round(fps * 0.45)));
+    const keys = tokenize(h.cue).filter((t) => t.length >= 3);
+    const spoken = words.find((w) => w.fromFrame >= ready && tokenize(w.text).some((t) => keys.some((k) => wordsMatch(t, k))));
+    const start = spoken ? spoken.fromFrame : Math.round(ready + (duration - ready) * 0.6);
+    after = start + 1;
+    return { start, edges, nodes: h.path };
+  });
+};
+
+// The highlight active at `frame`, if any.
+export const activeHighlight = (cues: HighlightCue[], frame: number): HighlightCue | null =>
+  [...cues].reverse().find((c) => frame >= c.start) ?? null;

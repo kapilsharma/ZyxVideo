@@ -62,7 +62,7 @@ Each scene has an `id`, a `type` and the `narration` spoken during it. **There a
 | `code` | `language` (ts, tsx, js, jsx, python, php, java, go, sql, json, bash, text), `code` | `heading`, `highlightLines` (1-based) |
 | `image` | `src` (.png/.jpg/.webp/.svg in the project folder) | `heading` |
 | `chart` | `kind` (`bar` or `line`), `data[]` of `{label, value}` | `heading`, `unit` |
-| `flow` | `nodes[]` of `{id, label}` (2–8) | `heading`, `edges[]` of `{from, to, label}`, node `sublabel`, `kind` (service, queue, database, client, external), `col`/`row`, `packets` |
+| `flow` | `nodes[]` of `{id, label}` (2–8) | `heading`, `edges[]` of `{from, to, label, bend}`, node `sublabel`, `kind` (service, queue, database, client, external), `col`/`row`, `packets`, `highlights[]` of `{path, cue}` |
 
 | `table` | `columns[]` (2–4), `rows[][]` (1–7, one cell per column) | `heading`, `highlightColumn` (0-based) |
 
@@ -72,7 +72,7 @@ A `split` scene puts two panels side by side (happy path vs failure, before vs a
 
 A `table` scene compares options: the header shows first, then each row appears when its first cell is spoken; cells that are just ✓ or ✗ turn green or red.
 
-A `flow` scene is an animated diagram: each box appears when its label is spoken, arrows draw themselves once both ends are visible (or on their label), then small packets travel along them.
+A `flow` scene is an animated diagram: each box appears when its label is spoken, arrows draw themselves once both ends are visible (or on their label), then small packets travel along them. Arrows in both directions between two nodes curve apart automatically (`bend` sets a curve by hand), and a highlight lights up a path when its `cue` is spoken while the rest dims.
 
 `projects/demo` uses every type ("What is a message queue?", ~76 s with a real recording).
 
@@ -105,6 +105,7 @@ The contract is `src/schema.ts` (Zod). Adding a scene type takes a schema entry,
 | 16 | Animated flow diagram scene |
 | 17 | Comparison table scene |
 | 18 | Two-column (split) scene; caption band layout fix |
+| 19 | Curved arrows and path highlighting in flow diagrams |
 
 ## What works
 
@@ -123,7 +124,7 @@ Verified on 2026-12-22 on the target machine (Windows 11, 4 cores, 16 GB RAM) wi
 
 ## What is fragile
 
-- **Tests cover the timing logic only** (148 unit tests: alignment, scene boundaries, caption timing and line splitting, Whisper clean-up, bullet cues, silence trimming, transitions, flow diagrams, tables, split panels, scene layout). Scene components and rendering are checked by looking at frames, not by tests.
+- **Tests cover the timing logic only** (166 unit tests: alignment, scene boundaries, caption timing and line splitting, Whisper clean-up, bullet cues, silence trimming, transitions, flow diagrams, tables, split panels, scene layout). Scene components and rendering are checked by looking at frames, not by tests.
 - **whisper.cpp is pinned to 1.9.2** and needs a folder workaround (`Release/` → `build/bin/`). Later releases do not ship the Windows zip the installer expects (ADR 7).
 - **DTW timing depends on `--no-flash-attn`.** Without it, word times can be off by 1.5 s. The transcribe script warns if DTW is missing.
 - **Narration must match the recording:** at least 50% of each scene's words. Ad-libs are not shown in captions (ADR 10).
@@ -137,12 +138,11 @@ Verified on 2026-12-22 on the target machine (Windows 11, 4 cores, 16 GB RAM) wi
 
 In priority order:
 
-1. **Flow diagram extras:** curved arrows and highlighting a path.
-2. **Faster iteration:** `preview` that reloads when scenes.json changes, and a per-scene draft render.
-3. **Music bed with ducking under the voice (F8).**
-4. **An optional bigger Whisper model** (`small.en`) for noisy recordings, behind a flag.
-5. **Render-level checks:** a test that renders a few stills of a fixture project and compares them with reference images.
-6. **Filler-word removal ("um", "uh"):** needs a transcription setting or model that keeps fillers, since `base.en` usually drops them.
+1. **Faster iteration:** `preview` that reloads when scenes.json changes, and a per-scene draft render.
+2. **Music bed with ducking under the voice (F8).**
+3. **An optional bigger Whisper model** (`small.en`) for noisy recordings, behind a flag.
+4. **Render-level checks:** a test that renders a few stills of a fixture project and compares them with reference images.
+5. **Filler-word removal ("um", "uh"):** needs a transcription setting or model that keeps fillers, since `base.en` usually drops them.
 
 ## License
 

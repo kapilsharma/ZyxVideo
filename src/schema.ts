@@ -89,7 +89,27 @@ export const flowSceneSchema = z.object({
     .min(2, "a flow needs at least two nodes")
     .max(8, "at most 8 nodes fit on screen"),
   // Arrows. Each draws once both ends are visible (or when its label is spoken).
-  edges: z.array(z.object({ from: z.string(), to: z.string(), label: z.string().optional() })).default([]),
+  edges: z
+    .array(
+      z.object({
+        from: z.string(),
+        to: z.string(),
+        label: z.string().optional(),
+        // How far the arrow bows sideways, as a share of its length (0 = straight).
+        // Default: 0, or 0.25 when an arrow runs the other way between the same nodes.
+        bend: z.number().min(-0.6).max(0.6).optional(),
+      }),
+    )
+    .default([]),
+  // Optional: light up a path when a cue is spoken; other nodes dim. Played in order.
+  highlights: z
+    .array(
+      z.object({
+        path: z.array(z.string()).min(2, "a highlighted path needs at least two nodes"),
+        cue: z.string().min(1),
+      }),
+    )
+    .default([]),
   // Small dots that travel along the arrows once drawn.
   packets: z.boolean().default(true),
 });
@@ -217,6 +237,20 @@ export const scenesFileSchema = z
           if (e.from === e.to) {
             ctx.addIssue({ code: "custom", path: ["scenes", i, "edges", k], message: "an arrow cannot point to its own node" });
           }
+        });
+        const linked = (a: string, b: string) => scene.edges.some((e) => (e.from === a && e.to === b) || (e.from === b && e.to === a));
+        scene.highlights.forEach((h, k) => {
+          h.path.forEach((id, n) => {
+            if (!ids.has(id)) {
+              ctx.addIssue({ code: "custom", path: ["scenes", i, "highlights", k, "path", n], message: `no node with id "${id}"` });
+            } else if (n > 0 && ids.has(h.path[n - 1]) && !linked(h.path[n - 1], id)) {
+              ctx.addIssue({
+                code: "custom",
+                path: ["scenes", i, "highlights", k, "path", n],
+                message: `no arrow between "${h.path[n - 1]}" and "${id}"`,
+              });
+            }
+          });
         });
       }
       if (scene.type === "table") {

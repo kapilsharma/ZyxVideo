@@ -23,8 +23,10 @@
       ],
       "edges": [
         { "from": "producer", "to": "queue", "label": "send" },
-        { "from": "queue", "to": "consumer", "label": "receive" }
+        { "from": "queue", "to": "consumer", "label": "receive" },
+        { "from": "consumer", "to": "queue", "label": "ack" }
       ],
+      "highlights": [{ "path": ["queue", "consumer"], "cue": "own pace" }],
       "narration": "A producer sends messages to the queue. A consumer receives them later, at its own pace."
     },
     {
