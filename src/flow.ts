@@ -136,9 +136,10 @@ export const highlightCues = (scene: FlowScene, words: SceneWord[], edgeFrames: 
   return scene.highlights.map((h) => {
     const edges: number[] = [];
     for (let n = 1; n < h.path.length; n++) {
-      const k = scene.edges.findIndex(
-        (e) => (e.from === h.path[n - 1] && e.to === h.path[n]) || (e.from === h.path[n] && e.to === h.path[n - 1]),
-      );
+      // Prefer the arrow in the path's direction; a two-way pair has one each way.
+      const [a, b] = [h.path[n - 1], h.path[n]];
+      let k = scene.edges.findIndex((e) => e.from === a && e.to === b);
+      if (k < 0) k = scene.edges.findIndex((e) => e.from === b && e.to === a);
       if (k >= 0) edges.push(k);
     }
     const ready = Math.max(after, ...edges.map((k) => edgeFrames[k] + Math.round(fps * 0.45)));

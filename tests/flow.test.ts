@@ -260,6 +260,17 @@ describe("path highlights", () => {
     const s = { ...scene, highlights: [{ path: ["c", "q"], cue: "back" }] };
     assert.deepEqual(highlightCues(s, at("back@200"), edgeFrames, 300, 30)[0].edges, [1]);
   });
+
+  test("with arrows both ways, a path step lights the arrow in its own direction", () => {
+    // Listed q->p first, then p->q: path p->q must pick edge 1, path q->p edge 0.
+    const s = {
+      ...flow([node("p", "P"), node("q", "Q")], [{ from: "q", to: "p" }, { from: "p", to: "q" }]),
+      highlights: [{ path: ["p", "q"], cue: "go" }, { path: ["q", "p"], cue: "back" }],
+    };
+    const [there, back] = highlightCues(s, at("go@100 back@200"), [40, 50], 300, 30);
+    assert.deepEqual(there.edges, [1]);
+    assert.deepEqual(back.edges, [0]);
+  });
 });
 
 describe("highlight validation", () => {
