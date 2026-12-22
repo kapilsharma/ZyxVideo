@@ -6,7 +6,7 @@ Last updated: 2026-12-22
 - Pipeline: `scenes.json` + voice → `npm run captions` (whisper.cpp, DTW word times) → `npm run validate` (narration alignment, ADR 8) → `npm run render` / `render:draft` (Remotion). Captions show the script text, timed by the recording (ADR 10).
 - **9 scene types**: title, bullets, code, image, chart (bar or line), chart3d, flow (curves, highlights), table, split. Settings: `trimSilence`, `transition`, `captions`. Reference: `claude/features.md`.
 - Iteration: `npm run preview` (live reload), `render:draft -- <name> --scene <id>`.
-- Quality: 226 unit tests (`npm test`), 12 visual reference frames (`npm run test:visual`), pre-commit privacy check (ADR 24).
+- Quality: 227 unit tests (`npm test`), 12 visual reference frames (`npm run test:visual`), pre-commit privacy check (ADR 24).
 - Demo: `examples/demo` (tracked sample) = `projects/demo` (local, with Kapil's recording): "What is a message queue?", 10 scenes, 74.9 s, every scene type.
 
 ## Measured (HP laptop, see docs/cost.md)
@@ -17,6 +17,7 @@ Last updated: 2026-12-22
 - Private: `projects/` is its own git repo (first commit ddd376c: demo with recording). Remote not created yet.
 
 ## Waiting on Kapil
+- **Record `projects/rate-limiting/voice.mp3`** (script: `projects/rate-limiting/script.md`). It currently holds the Windows TTS test voice; the dry-run draft is `out/rate-limiting-draft.mp4` (84.4 s). After recording: `npm run captions -- rate-limiting`, validate, draft.
 - Push the public repo (3 commits ahead: b9bbdbd, 891603a, 37b00be, plus later docs commits).
 - Create the private GitHub repo for `projects/` and push (commands in localdocs/decisions.md / chat: `gh repo create kapilsharma/ZyxVideo-projects --private --source . --remote origin --push` from `projects/`).
 - Add personal words (phone, address, other emails) to `.private-words`.
@@ -26,4 +27,4 @@ Last updated: 2026-12-22
 Visual references are machine-specific (fonts, Chrome); whisper.cpp pinned at 1.9.2 with a folder workaround; DTW needs `--no-flash-attn`; regex code highlighter; Windows fonts; frame 0 of title scenes is blank (fade-in). Full list: README "What is fragile".
 
 ## Next step
-Make real videos (system design series) following `claude/making-a-video.md`. History of how we got here: `localdocs/phases.md` and `docs/adr/`.
+First real video in progress: rate-limiting (waiting on the recording). Then more real videos (system design series) following `claude/making-a-video.md`. History of how we got here: `localdocs/phases.md` and `docs/adr/`.

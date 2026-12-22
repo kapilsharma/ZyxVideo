@@ -36,7 +36,7 @@ Owner: Kapil (solution architect; records his own voice in Audacity on this Wind
 - npm run render -- <name>
 - npm run render:draft -- <name>
 - npm run render:draft -- <name> --scene <id>[,<id>]   (only those scenes; use this to check a fix)
-- npm test        (226 unit tests; ~3 s, no Whisper or render needed)
+- npm test        (227 unit tests; ~3 s, no Whisper or render needed)
 - npm run test:visual [-- --update]   (12 reference frames of a fixture; ~30 s; see ADR 21)
 
 ## Frame-check budget (Claude tokens)
