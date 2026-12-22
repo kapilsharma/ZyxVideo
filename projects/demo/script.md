@@ -6,8 +6,11 @@ The text must match `narration` in `scenes.json` (small slips are tolerated, dif
 **s1 · title**
 What is a message queue? It is a buffer that lets two services talk without waiting for each other.
 
-**s2 · image (diagram.svg)**
-A producer sends messages to the queue. A consumer receives them later, at its own pace. Neither side needs the other to be online.
+**s2 · flow diagram (producer → queue → consumer)**
+A producer sends messages to the queue. A consumer receives them later, at its own pace.
+
+**s2b · image (diagram-offline.svg)**
+Neither side needs the other to be online.
 
 **s3 · bullets: Why use one**
 Teams add a queue for three reasons. It decouples services, it absorbs traffic spikes, and it retries failed work.

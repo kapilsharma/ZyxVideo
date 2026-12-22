@@ -13,6 +13,7 @@ Goal: turn projects/<name>/scenes.json + voice.mp3 into out/<name>.mp4 using Rem
 - Record every decision taken in chat as a one-line summary in localdocs/decisions.md (newest at the bottom). Architecture-level decisions also get an ADR in docs/adr/.
 - When a step or any change (even a one-liner) starts or finishes, update localdocs/phases.md: the phase table, or a row in "Changes after phase 1" with status and commit hash.
 - claude/ is Claude's own wiki (gitignored). Read claude/README.md at the start of a session; add pages for gotchas, how-tos and lessons learned, and keep its index current.
+- Every major feature gets an entry in claude/features.md (usage snippet, gotchas, ADR) in the same session. It is the source for Kapil's personal tutorial after phase 3.
 - ffmpeg/ffprobe are not on PATH. Use the copies bundled in node_modules/@remotion/compositor-win32-x64-msvc/.
 - Do not run a render and Whisper at the same time (low free RAM).
 

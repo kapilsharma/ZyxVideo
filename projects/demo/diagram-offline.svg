@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 600" width="1600" height="600" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <!-- Producer: still working -->
+  <rect x="40" y="200" width="320" height="200" rx="28" fill="#1e293b" stroke="#38bdf8" stroke-width="4"/>
+  <text x="200" y="290" text-anchor="middle" font-size="44" font-weight="700" fill="#f8fafc">Producer</text>
+  <text x="200" y="345" text-anchor="middle" font-size="30" fill="#86efac">● online</text>
+
+  <line x1="370" y1="300" x2="500" y2="300" stroke="#94a3b8" stroke-width="6" marker-end="url(#arrow)"/>
+
+  <!-- Queue: messages piling up -->
+  <rect x="520" y="190" width="560" height="220" rx="28" fill="#0f172a" stroke="#c084fc" stroke-width="4"/>
+  <g fill="#c084fc">
+    <rect x="550" y="235" width="70" height="130" rx="12"/>
+    <rect x="635" y="235" width="70" height="130" rx="12"/>
+    <rect x="720" y="235" width="70" height="130" rx="12"/>
+    <rect x="805" y="235" width="70" height="130" rx="12"/>
+    <rect x="890" y="235" width="70" height="130" rx="12"/>
+    <rect x="975" y="235" width="70" height="130" rx="12"/>
+  </g>
+  <text x="800" y="160" text-anchor="middle" font-size="44" font-weight="700" fill="#f8fafc">Queue</text>
+  <text x="800" y="465" text-anchor="middle" font-size="30" fill="#94a3b8">messages wait safely until the consumer is back</text>
+
+  <line x1="1090" y1="300" x2="1220" y2="300" stroke="#475569" stroke-width="6" stroke-dasharray="10 10"/>
+
+  <!-- Consumer: offline -->
+  <rect x="1240" y="200" width="320" height="200" rx="28" fill="#0f172a" stroke="#475569" stroke-width="4" stroke-dasharray="14 10"/>
+  <text x="1400" y="290" text-anchor="middle" font-size="44" font-weight="700" fill="#64748b">Consumer</text>
+  <text x="1400" y="345" text-anchor="middle" font-size="30" fill="#f87171">○ offline</text>
+</svg>

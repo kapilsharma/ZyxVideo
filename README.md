@@ -62,6 +62,9 @@ Each scene has an `id`, a `type` and the `narration` spoken during it. **There a
 | `code` | `language` (ts, tsx, js, jsx, python, php, java, go, sql, json, bash, text), `code` | `heading`, `highlightLines` (1-based) |
 | `image` | `src` (.png/.jpg/.webp/.svg in the project folder) | `heading` |
 | `chart` | `kind` (`bar` or `line`), `data[]` of `{label, value}` | `heading`, `unit` |
+| `flow` | `nodes[]` of `{id, label}` (2–8) | `heading`, `edges[]` of `{from, to, label}`, node `sublabel`, `kind` (service, queue, database, client, external), `col`/`row`, `packets` |
+
+A `flow` scene is an animated diagram: each box appears when its label is spoken, arrows draw themselves once both ends are visible (or on their label), then small packets travel along them.
 
 `projects/demo` uses every type ("What is a message queue?", ~76 s with a real recording).
 
@@ -91,6 +94,7 @@ The contract is `src/schema.ts` (Zod). Adding a scene type takes a schema entry,
 | 13 | Silence trimming by measured silence, applied at render time |
 | 14 | Own caption line splitting and caption settings |
 | 15 | Scene transitions as an overlap after the boundary |
+| 16 | Animated flow diagram scene |
 
 ## What works
 
@@ -103,13 +107,13 @@ Verified on 2026-12-22 on the target machine (Windows 11, 4 cores, 16 GB RAM) wi
 - Scene timing follows the speech: after each pause, the first word lands within ~0.1 s of the real speech onset (checked against ffmpeg silence detection). Every scene is within narration + 1 s.
 - Captions highlight the word being spoken (5/5 frames spot-checked) and show the script's spelling, not Whisper's mishearings. Lines are balanced, at most 42 characters, break at sentence ends, pauses and commas, and never leave a single word alone.
 - Bullets appear as each item is spoken.
-- Five scene types: title, bullets, code (syntax highlighting, highlighted lines), image (own PNG/SVG), chart (bar and line).
+- Six scene types: title, bullets, code (syntax highlighting, highlighted lines), image (own PNG/SVG), chart (bar and line), and an animated flow diagram (boxes on cue, self-drawing arrows, moving packets).
 - Clear errors: schema problems and narration that is not in the recording name the scene and field; a re-recorded voice with an old `words.json` is refused.
 - Runs under Windows App Control: whisper.cpp, Chrome Headless Shell and ffmpeg all work, with no global installs beyond Node.
 
 ## What is fragile
 
-- **Tests cover the timing logic only** (101 unit tests: alignment, scene boundaries, caption timing and line splitting, Whisper clean-up, bullet cues, silence trimming, transitions). Scene components and rendering are checked by looking at frames, not by tests.
+- **Tests cover the timing logic only** (122 unit tests: alignment, scene boundaries, caption timing and line splitting, Whisper clean-up, bullet cues, silence trimming, transitions, flow diagrams). Scene components and rendering are checked by looking at frames, not by tests.
 - **whisper.cpp is pinned to 1.9.2** and needs a folder workaround (`Release/` → `build/bin/`). Later releases do not ship the Windows zip the installer expects (ADR 7).
 - **DTW timing depends on `--no-flash-attn`.** Without it, word times can be off by 1.5 s. The transcribe script warns if DTW is missing.
 - **Narration must match the recording:** at least 50% of each scene's words. Ad-libs are not shown in captions (ADR 10).
@@ -123,7 +127,7 @@ Verified on 2026-12-22 on the target machine (Windows 11, 4 cores, 16 GB RAM) wi
 
 In priority order:
 
-1. **Scene types for system design:** an animated flow diagram (boxes and arrows appearing on cue), a comparison table, and a two-column layout.
+1. **More scene types for system design:** a comparison table and a two-column layout; curved arrows and highlighting a path in flow diagrams.
 2. **Faster iteration:** `preview` that reloads when scenes.json changes, and a per-scene draft render.
 3. **Music bed with ducking under the voice (F8).**
 4. **An optional bigger Whisper model** (`small.en`) for noisy recordings, behind a flag.

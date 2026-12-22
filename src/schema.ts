@@ -64,12 +64,40 @@ export const chartSceneSchema = z.object({
   unit: z.string().optional(),
 });
 
+export const flowNodeKinds = ["service", "queue", "database", "client", "external"] as const;
+
+export const flowSceneSchema = z.object({
+  ...sceneBase,
+  type: z.literal("flow"),
+  heading: z.string().optional(),
+  // Boxes. Each appears when its label is spoken. Default layout: one row, in list order.
+  nodes: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[\w-]+$/, "node id: letters, digits, - or _"),
+        label: z.string().min(1),
+        sublabel: z.string().optional(),
+        kind: z.enum(flowNodeKinds).default("service"),
+        // Optional grid position (0-based). Defaults: col = position in the list, row = 0.
+        col: z.number().int().min(0).max(5).optional(),
+        row: z.number().int().min(0).max(3).optional(),
+      }),
+    )
+    .min(2, "a flow needs at least two nodes")
+    .max(8, "at most 8 nodes fit on screen"),
+  // Arrows. Each draws once both ends are visible (or when its label is spoken).
+  edges: z.array(z.object({ from: z.string(), to: z.string(), label: z.string().optional() })).default([]),
+  // Small dots that travel along the arrows once drawn.
+  packets: z.boolean().default(true),
+});
+
 export const sceneSchema = z.discriminatedUnion("type", [
   titleSceneSchema,
   bulletsSceneSchema,
   codeSceneSchema,
   imageSceneSchema,
   chartSceneSchema,
+  flowSceneSchema,
 ]);
 
 export const scenesFileSchema = z
@@ -128,6 +156,31 @@ export const scenesFileSchema = z
           }
         }
       }
+      if (scene.type === "flow") {
+        const ids = new Set<string>();
+        const cells = new Set<string>();
+        scene.nodes.forEach((n, k) => {
+          if (ids.has(n.id)) {
+            ctx.addIssue({ code: "custom", path: ["scenes", i, "nodes", k, "id"], message: `duplicate node id "${n.id}"` });
+          }
+          ids.add(n.id);
+          const cell = `${n.col ?? k},${n.row ?? 0}`;
+          if (cells.has(cell)) {
+            ctx.addIssue({ code: "custom", path: ["scenes", i, "nodes", k], message: `node "${n.id}" is in the same grid cell (${cell}) as another node` });
+          }
+          cells.add(cell);
+        });
+        scene.edges.forEach((e, k) => {
+          for (const end of ["from", "to"] as const) {
+            if (!ids.has(e[end])) {
+              ctx.addIssue({ code: "custom", path: ["scenes", i, "edges", k, end], message: `no node with id "${e[end]}"` });
+            }
+          }
+          if (e.from === e.to) {
+            ctx.addIssue({ code: "custom", path: ["scenes", i, "edges", k], message: "an arrow cannot point to its own node" });
+          }
+        });
+      }
       if (scene.type === "chart" && scene.kind === "line" && scene.data.length < 2) {
         ctx.addIssue({ code: "custom", path: ["scenes", i, "data"], message: "a line chart needs at least two points" });
       }
@@ -139,6 +192,9 @@ export type BulletsScene = z.infer<typeof bulletsSceneSchema>;
 export type CodeScene = z.infer<typeof codeSceneSchema>;
 export type ImageScene = z.infer<typeof imageSceneSchema>;
 export type ChartScene = z.infer<typeof chartSceneSchema>;
+export type FlowScene = z.infer<typeof flowSceneSchema>;
+export type FlowNode = FlowScene["nodes"][number];
+export type FlowNodeKind = (typeof flowNodeKinds)[number];
 export type CodeLanguage = (typeof codeLanguages)[number];
 export type CaptionSettings = ScenesFile["captions"];
 export type Scene = z.infer<typeof sceneSchema>;

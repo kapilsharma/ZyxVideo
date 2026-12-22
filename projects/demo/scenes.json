@@ -14,10 +14,25 @@
     },
     {
       "id": "s2",
-      "type": "image",
+      "type": "flow",
       "heading": "Producer, queue, consumer",
-      "src": "diagram.svg",
-      "narration": "A producer sends messages to the queue. A consumer receives them later, at its own pace. Neither side needs the other to be online."
+      "nodes": [
+        { "id": "producer", "label": "Producer", "sublabel": "order service" },
+        { "id": "queue", "label": "Queue", "kind": "queue" },
+        { "id": "consumer", "label": "Consumer", "sublabel": "email worker" }
+      ],
+      "edges": [
+        { "from": "producer", "to": "queue", "label": "send" },
+        { "from": "queue", "to": "consumer", "label": "receive" }
+      ],
+      "narration": "A producer sends messages to the queue. A consumer receives them later, at its own pace."
+    },
+    {
+      "id": "s2b",
+      "type": "image",
+      "heading": "Neither side waits",
+      "src": "diagram-offline.svg",
+      "narration": "Neither side needs the other to be online."
     },
     {
       "id": "s3",

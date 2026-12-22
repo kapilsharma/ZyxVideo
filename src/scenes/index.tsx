@@ -4,6 +4,7 @@ import type { TimedScene } from "../timing";
 import { Bullets } from "./Bullets";
 import { Chart } from "./Chart";
 import { Code } from "./Code";
+import { Flow } from "./Flow";
 import { Image } from "./Image";
 import { Title } from "./Title";
 
@@ -25,6 +26,8 @@ export const SceneView: React.FC<{ scene: Scene; timed: TimedScene; project: str
       return <Image scene={scene} project={project} />;
     case "chart":
       return <Chart scene={scene} />;
+    case "flow":
+      return <Flow scene={scene} timed={timed} />;
     default: {
       const unhandled: never = scene;
       throw new Error(`No component for scene type: ${JSON.stringify(unhandled)}`);
