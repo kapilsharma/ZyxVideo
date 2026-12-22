@@ -40,16 +40,19 @@ export const codeSceneSchema = z.object({
   highlightLines: z.array(z.number().int().positive()).optional(),
 });
 
+// A picture inside the project folder (exported slide or diagram).
+const imageFile = z
+  .string()
+  .min(1)
+  .regex(/\.(png|jpe?g|webp|svg)$/i, "must be a .png, .jpg, .webp or .svg file")
+  .refine((v) => !v.includes("..") && !/^([a-z]+:|\/|\\)/i.test(v), "must be a relative path inside the project folder");
+
 export const imageSceneSchema = z.object({
   ...sceneBase,
   type: z.literal("image"),
   heading: z.string().optional(),
   // File inside the project folder, e.g. "diagram.svg". PNG, JPG, WebP or SVG.
-  src: z
-    .string()
-    .min(1)
-    .regex(/\.(png|jpe?g|webp|svg)$/i, "src must be a .png, .jpg, .webp or .svg file")
-    .refine((v) => !v.includes("..") && !/^([a-z]+:|\/|\\)/i.test(v), "src must be a relative path inside the project folder"),
+  src: imageFile,
 });
 
 export const chartSceneSchema = z.object({
@@ -104,6 +107,26 @@ export const tableSceneSchema = z.object({
   highlightColumn: z.number().int().min(0).optional(),
 });
 
+// One side of a split scene: bullet items or an image, with an optional title and tone.
+const splitPanel = z
+  .object({
+    title: z.string().optional(),
+    tone: z.enum(["neutral", "good", "bad"]).default("neutral"),
+    items: z.array(z.string().min(1)).min(1).max(6).optional(),
+    image: imageFile.optional(),
+  })
+  .refine((p) => (p.items ? 1 : 0) + (p.image ? 1 : 0) === 1, "a panel needs exactly one of: items, image");
+
+export const splitSceneSchema = z.object({
+  ...sceneBase,
+  type: z.literal("split"),
+  heading: z.string().optional(),
+  left: splitPanel,
+  right: splitPanel,
+  // Between the panels: a thin line, or a "VS" badge.
+  divider: z.enum(["line", "vs"]).default("line"),
+});
+
 export const sceneSchema = z.discriminatedUnion("type", [
   titleSceneSchema,
   bulletsSceneSchema,
@@ -112,6 +135,7 @@ export const sceneSchema = z.discriminatedUnion("type", [
   chartSceneSchema,
   flowSceneSchema,
   tableSceneSchema,
+  splitSceneSchema,
 ]);
 
 export const scenesFileSchema = z
@@ -226,6 +250,8 @@ export type ImageScene = z.infer<typeof imageSceneSchema>;
 export type ChartScene = z.infer<typeof chartSceneSchema>;
 export type FlowScene = z.infer<typeof flowSceneSchema>;
 export type TableScene = z.infer<typeof tableSceneSchema>;
+export type SplitScene = z.infer<typeof splitSceneSchema>;
+export type SplitPanel = SplitScene["left"];
 export type FlowNode = FlowScene["nodes"][number];
 export type FlowNodeKind = (typeof flowNodeKinds)[number];
 export type CodeLanguage = (typeof codeLanguages)[number];

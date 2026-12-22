@@ -1,7 +1,8 @@
 import React from "react";
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Captions } from "./captions/Captions";
-import type { CaptionSettings, ScenesFile } from "./schema";
+import { sceneAreaStyle } from "./layout";
+import type { ScenesFile } from "./schema";
 import { SceneView } from "./scenes";
 import { theme } from "./theme";
 import type { Timeline } from "./timing";
@@ -16,13 +17,6 @@ export type VideoProps = {
   timeline: Timeline;
   // Audio file inside the project folder: the recording, or its trimmed copy (ADR 13).
   audio: string;
-};
-
-// Band reserved for captions: scales with the font size (200 px at the default 52 px).
-const captionInset = (c: CaptionSettings): React.CSSProperties => {
-  if (!c.enabled) return {};
-  const band = Math.round(theme.captionBand * (c.fontSize / 52));
-  return c.position === "top" ? { top: band } : { bottom: band };
 };
 
 type Edge = { type: TransitionType; frames: number };
@@ -56,7 +50,7 @@ export const Video: React.FC<VideoProps> = ({ project, spec, timeline, audio }) 
   return (
     <AbsoluteFill style={{ background: theme.background, fontFamily: theme.fontFamily }}>
       {/* Scenes use the area outside the caption band (none when captions are off). */}
-      <AbsoluteFill style={captionInset(spec.captions)}>
+      <AbsoluteFill style={sceneAreaStyle(spec.captions)}>
         {timeline.scenes.map((timed, i) => {
           // A scene stays up while the next one transitions in over it.
           const exit = enters[i + 1] ?? none;

@@ -5,6 +5,7 @@ import { Bullets } from "./Bullets";
 import { Chart } from "./Chart";
 import { Code } from "./Code";
 import { Flow } from "./Flow";
+import { Split } from "./Split";
 import { Table } from "./Table";
 import { Image } from "./Image";
 import { Title } from "./Title";
@@ -31,6 +32,8 @@ export const SceneView: React.FC<{ scene: Scene; timed: TimedScene; project: str
       return <Flow scene={scene} timed={timed} />;
     case "table":
       return <Table scene={scene} timed={timed} />;
+    case "split":
+      return <Split scene={scene} timed={timed} project={project} />;
     default: {
       const unhandled: never = scene;
       throw new Error(`No component for scene type: ${JSON.stringify(unhandled)}`);

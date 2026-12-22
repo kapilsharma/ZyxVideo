@@ -94,11 +94,11 @@
     },
     {
       "id": "s7",
-      "type": "code",
+      "type": "split",
       "heading": "Consumer: handle, then acknowledge",
-      "language": "ts",
-      "code": "queue.consume(\"orders\", async (msg) => {\n  await sendConfirmationEmail(msg.body.id);\n  await msg.ack(); // crash before this line = redelivery\n});",
-      "highlightLines": [3],
+      "divider": "vs",
+      "left": { "title": "Happy path", "tone": "good", "items": ["Handle the message", "Acknowledge it"] },
+      "right": { "title": "Crash before ack", "tone": "bad", "items": ["Queue delivers it again", "So handlers must be safe to repeat"] },
       "narration": "The consumer handles each message and then acknowledges it. If it crashes before the acknowledgement, the queue delivers the message again."
     },
     {

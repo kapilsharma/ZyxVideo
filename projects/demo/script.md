@@ -24,7 +24,7 @@ With a queue, the extra work simply waits. The backlog grows during the spike, t
 **s6 · code: producer**
 In code, producing a message is one call. The order service saves the order, sends an event, and returns straight away.
 
-**s7 · code: consumer**
+**s7 · split: happy path vs crash before ack**
 The consumer handles each message and then acknowledges it. If it crashes before the acknowledgement, the queue delivers the message again.
 
 **s8 · bullets: Watch out for**

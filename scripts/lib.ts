@@ -74,8 +74,16 @@ export const loadProject = (name: string, opts: { requireVoice?: boolean } = {})
     fail(`Voice file not found: ${path.relative(ROOT, voicePath)}`);
   }
   spec.scenes.forEach((scene, i) => {
-    if (scene.type === "image" && !fs.existsSync(path.join(dir, scene.src))) {
-      fail(`scene "${scene.id}" (#${i + 1}), src: file not found: ${path.relative(ROOT, path.join(dir, scene.src))}`);
+    const images: [string, string][] =
+      scene.type === "image"
+        ? [["src", scene.src]]
+        : scene.type === "split"
+          ? (["left", "right"] as const).flatMap((side) => (scene[side].image ? [[`${side}.image`, scene[side].image!]] : [])) as [string, string][]
+          : [];
+    for (const [field, file] of images) {
+      if (!fs.existsSync(path.join(dir, file))) {
+        fail(`scene "${scene.id}" (#${i + 1}), ${field}: file not found: ${path.relative(ROOT, path.join(dir, file))}`);
+      }
     }
   });
   return { name, dir, spec, voicePath };
