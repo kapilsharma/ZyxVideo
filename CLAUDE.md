@@ -5,7 +5,9 @@ Owner: Kapil (solution architect; records his own voice in Audacity on this Wind
 
 ## Start of every session
 1. Read docs/STATUS.md (current state, what is waiting on Kapil) and claude/README.md (wiki index).
-2. Phases 1-3 are closed; the current work is **making real videos**: follow claude/making-a-video.md.
+2. Phases 1-3 are closed. Pick the playbook for the task:
+   - Making a video: claude/making-a-video.md.
+   - Bug fix or new feature in the tool: claude/developing.md (data flow, file map, workflow, checklists, known traps).
 3. Scene types and settings: claude/features.md (Kapil's short version: localdocs/TUTORIAL.md).
 
 ## Rules
