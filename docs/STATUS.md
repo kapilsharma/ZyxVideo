@@ -6,8 +6,8 @@ Broken or fragile:
 - Scene timing is a fixed 4 s placeholder in src/timing.ts (replaced in step 4).
 - Bullets reveal evenly across the scene, not when spoken (step 4).
 - Frame 0 of every title scene is blank background (fade-in starts from 0 opacity).
-- Whisper under App Control still untested.
+- Whisper works under App Control (ADR 7) but needs the Release -> build/bin folder workaround.
 - Preview reads props once; restart it after editing scenes.json.
-Next step: Step 4, audio timing: test @remotion/install-whisper-cpp under App Control, transcribe.ts -> words.json, narration matching, Captions.tsx, ADR 7.
+Next step: Step 4, audio timing: transcribe.ts -> words.json, narration matching, Captions.tsx, ADR 7.
 Render times: draft 720p 12 s video: 63 s (first run, includes a one-off Chrome Headless Shell download). Full 1080p: not yet run.
 Decisions needing Kapil: Record projects/demo/voice.mp3 reading the three narrations in order (step 4 needs real speech).
