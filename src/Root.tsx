@@ -11,6 +11,7 @@ const defaultProps: VideoProps = {
     fps: 30,
     voice: "voice.mp3",
     captions: { enabled: true, position: "bottom", fontSize: 52, maxChars: 42 },
+    transition: { type: "none", durationMs: 400 },
     scenes: [
       {
         id: "empty",

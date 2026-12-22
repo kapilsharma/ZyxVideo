@@ -3,6 +3,7 @@
   "fps": 30,
   "voice": "voice.mp3",
   "trimSilence": { "maxPauseMs": 500 },
+  "transition": { "type": "fade", "durationMs": 400 },
   "scenes": [
     {
       "id": "s1",
@@ -63,6 +64,7 @@
     {
       "id": "s6",
       "type": "code",
+      "transition": "slide",
       "heading": "Producer: send and return",
       "language": "ts",
       "code": "const queue = new Queue(\"orders\");\n\nexport async function placeOrder(order: Order) {\n  await db.orders.insert(order);\n  await queue.send({ type: \"order.placed\", id: order.id });\n  return { status: \"accepted\" }; // no waiting for email\n}",

@@ -51,6 +51,8 @@ Optional: `"trimSilence": { "maxPauseMs": 500 }` shortens every pause in the rec
 
 Optional: `"captions": { "position": "top", "fontSize": 44, "maxChars": 36 }` changes where captions appear, their size and the longest line (defaults: bottom, 52, 42). `"enabled": false` turns them off.
 
+Optional: `"transition": { "type": "fade", "durationMs": 400 }` adds a fade (or `"slide"`) between scenes; without it, scenes cut. A scene can override how it enters with `"transition": "slide"` (or `"fade"`, `"none"`). Scene timing is unchanged.
+
 Each scene has an `id`, a `type` and the `narration` spoken during it. **There are no durations.** Each scene starts and ends where its narration is heard in the recording. Narration must match what is said; small slips are fine. Captions show the narration text, timed to the recording, so Whisper's mishearings never reach the screen.
 
 | Type | Required | Optional |
@@ -88,6 +90,7 @@ The contract is `src/schema.ts` (Zod). Adding a scene type takes a schema entry,
 | 12 | Recordings stay local; Windows TTS for test voices only |
 | 13 | Silence trimming by measured silence, applied at render time |
 | 14 | Own caption line splitting and caption settings |
+| 15 | Scene transitions as an overlap after the boundary |
 
 ## What works
 
@@ -95,6 +98,7 @@ Verified on 2026-12-22 on the target machine (Windows 11, 4 cores, 16 GB RAM) wi
 
 - One command per stage, no hand-typed durations: `captions` → `validate` → `render:draft` / `render`.
 - `out/demo.mp4`: H.264 1920x1080 at 30 fps with AAC audio (checked with ffprobe). Full 1080p render: 145 s for the 76.5 s demo (6.5 MB); 720p draft: ~100 s; transcription: ~33 s.
+- Transitions (optional): fade or slide between scenes, per project or per scene, without moving any scene off its speech timing.
 - Silence trimming (optional): long pauses are shortened to a set maximum, and captions stay in sync. A slow-paced 90 s recording became 74.8 s, with 16.4 s of pauses removed.
 - Scene timing follows the speech: after each pause, the first word lands within ~0.1 s of the real speech onset (checked against ffmpeg silence detection). Every scene is within narration + 1 s.
 - Captions highlight the word being spoken (5/5 frames spot-checked) and show the script's spelling, not Whisper's mishearings. Lines are balanced, at most 42 characters, break at sentence ends, pauses and commas, and never leave a single word alone.
@@ -105,7 +109,7 @@ Verified on 2026-12-22 on the target machine (Windows 11, 4 cores, 16 GB RAM) wi
 
 ## What is fragile
 
-- **Tests cover the timing logic only** (85 unit tests: alignment, scene boundaries, caption timing and line splitting, Whisper clean-up, bullet cues, silence trimming). Scene components and rendering are checked by looking at frames, not by tests.
+- **Tests cover the timing logic only** (101 unit tests: alignment, scene boundaries, caption timing and line splitting, Whisper clean-up, bullet cues, silence trimming, transitions). Scene components and rendering are checked by looking at frames, not by tests.
 - **whisper.cpp is pinned to 1.9.2** and needs a folder workaround (`Release/` → `build/bin/`). Later releases do not ship the Windows zip the installer expects (ADR 7).
 - **DTW timing depends on `--no-flash-attn`.** Without it, word times can be off by 1.5 s. The transcribe script warns if DTW is missing.
 - **Narration must match the recording:** at least 50% of each scene's words. Ad-libs are not shown in captions (ADR 10).
@@ -119,13 +123,12 @@ Verified on 2026-12-22 on the target machine (Windows 11, 4 cores, 16 GB RAM) wi
 
 In priority order:
 
-1. **Simple transitions between scenes (F7):** fade or slide, using `@remotion/transitions`.
-2. **Scene types for system design:** an animated flow diagram (boxes and arrows appearing on cue), a comparison table, and a two-column layout.
-3. **Faster iteration:** `preview` that reloads when scenes.json changes, and a per-scene draft render.
-4. **Music bed with ducking under the voice (F8).**
-5. **An optional bigger Whisper model** (`small.en`) for noisy recordings, behind a flag.
-6. **Render-level checks:** a test that renders a few stills of a fixture project and compares them with reference images.
-7. **Filler-word removal ("um", "uh"):** needs a transcription setting or model that keeps fillers, since `base.en` usually drops them.
+1. **Scene types for system design:** an animated flow diagram (boxes and arrows appearing on cue), a comparison table, and a two-column layout.
+2. **Faster iteration:** `preview` that reloads when scenes.json changes, and a per-scene draft render.
+3. **Music bed with ducking under the voice (F8).**
+4. **An optional bigger Whisper model** (`small.en`) for noisy recordings, behind a flag.
+5. **Render-level checks:** a test that renders a few stills of a fixture project and compares them with reference images.
+6. **Filler-word removal ("um", "uh"):** needs a transcription setting or model that keeps fillers, since `base.en` usually drops them.
 
 ## License
 

@@ -2,9 +2,13 @@
 // Do not change this file without adding an ADR in docs/adr/.
 import { z } from "zod";
 
+export const transitionTypes = ["none", "fade", "slide"] as const;
+
 const sceneBase = {
   id: z.string().min(1, "id must not be empty"),
   narration: z.string().min(1, "narration must not be empty"),
+  // Optional: how this scene enters, overriding the file-level transition (ADR 15).
+  transition: z.enum(transitionTypes).optional(),
 };
 
 export const titleSceneSchema = z.object({
@@ -82,6 +86,13 @@ export const scenesFileSchema = z
         thresholdDb: z.number().min(-80).max(-10).default(-35),
       })
       .optional(),
+    // Optional transition between scenes (ADR 15). Default: none (hard cut).
+    transition: z
+      .object({
+        type: z.enum(transitionTypes).default("fade"),
+        durationMs: z.number().int().min(100).max(2000).default(400),
+      })
+      .default({ type: "none", durationMs: 400 }),
     // Optional caption settings (ADR 14). Omit for the defaults.
     captions: z
       .object({

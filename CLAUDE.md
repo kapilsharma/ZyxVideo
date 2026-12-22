@@ -11,7 +11,7 @@ Goal: turn projects/<name>/scenes.json + voice.mp3 into out/<name>.mp4 using Rem
 - Windows 11 is the target machine. Prefer Node scripts over shell scripts. Pass render props via files, not inline JSON.
 - Prefer small, working steps. After each step run: npm run validate -- demo && npm run render:draft -- demo
 - Record every decision taken in chat as a one-line summary in localdocs/decisions.md (newest at the bottom). Architecture-level decisions also get an ADR in docs/adr/.
-- When a step starts or finishes, update localdocs/phases.md (status table and the "N of M steps" progress line).
+- When a step or any change (even a one-liner) starts or finishes, update localdocs/phases.md: the phase table, or a row in "Changes after phase 1" with status and commit hash.
 - claude/ is Claude's own wiki (gitignored). Read claude/README.md at the start of a session; add pages for gotchas, how-tos and lessons learned, and keep its index current.
 - ffmpeg/ffprobe are not on PATH. Use the copies bundled in node_modules/@remotion/compositor-win32-x64-msvc/.
 - Do not run a render and Whisper at the same time (low free RAM).
