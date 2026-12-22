@@ -20,7 +20,7 @@ Captions were grouped into lines by time window (`createTikTokStyleCaptions`, 1.
 - `@remotion/captions` is no longer a direct dependency (it remains installed through `@remotion/install-whisper-cpp`).
 
 ## Evidence (demo, 2026-12-22)
-34 lines, longest 42 characters, 0 single-word lines (before: lines up to ~45 characters and a lone "work."). 23 unit tests. Seven deliberate breakages of the rules are each caught.
+34 lines, longest 42 characters, 0 single-word lines (before: a lone "work." line). 18 unit tests; 8 deliberate breakages of the rules (sentence and pause breaks, comma preference, balance, lone-word penalty and merge, line end time, maxChars) are each caught.
 
 ## Consequences
 - Line breaks are predictable and testable, and they don't depend on speaking speed.
