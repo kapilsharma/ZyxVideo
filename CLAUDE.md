@@ -1,6 +1,12 @@
-# Video pipeline
+# Video pipeline (ZyxVideo)
 
 Goal: turn projects/<name>/scenes.json + voice.mp3 into out/<name>.mp4 using Remotion.
+Owner: Kapil (solution architect; records his own voice in Audacity on this Windows laptop).
+
+## Start of every session
+1. Read docs/STATUS.md (current state, what is waiting on Kapil) and claude/README.md (wiki index).
+2. Phases 1-3 are closed; the current work is **making real videos**: follow claude/making-a-video.md.
+3. Scene types and settings: claude/features.md (Kapil's short version: localdocs/TUTORIAL.md).
 
 ## Rules
 - The contract is src/schema.ts (Zod). Never change it without adding an ADR in docs/adr/.
@@ -12,7 +18,7 @@ Goal: turn projects/<name>/scenes.json + voice.mp3 into out/<name>.mp4 using Rem
 - The repo is public. Commit locally; do not push (Kapil pushes himself). Never bypass the pre-commit privacy check (--no-verify); if it blocks a commit, fix the cause (ADR 24).
 - projects/ is a separate private git repo (Kapil's videos, recordings included). After creating or changing a video project, commit there too (cd projects; git add -A; git commit); Kapil pushes it.
 - Windows 11 is the target machine. Prefer Node scripts over shell scripts. Pass render props via files, not inline JSON.
-- Prefer small, working steps. After each step run: npm run validate -- demo && npm run render:draft -- demo
+- Prefer small, working steps. After a tool change run: npm test && npm run validate -- demo && npm run render:draft -- demo (and npm run test:visual if anything visual changed). For a video: npm run validate -- <name>, then render:draft (or --scene <id>).
 - Record every decision taken in chat as a one-line summary in localdocs/decisions.md (newest at the bottom). Architecture-level decisions also get an ADR in docs/adr/.
 - When a step or any change (even a one-liner) starts or finishes, update localdocs/phases.md: the phase table, or a row in "Changes after phase 1" with status and commit hash.
 - claude/ is Claude's own wiki (gitignored). Read claude/README.md at the start of a session; add pages for gotchas, how-tos and lessons learned, and keep its index current.
@@ -28,8 +34,8 @@ Goal: turn projects/<name>/scenes.json + voice.mp3 into out/<name>.mp4 using Rem
 - npm run render -- <name>
 - npm run render:draft -- <name>
 - npm run render:draft -- <name> --scene <id>[,<id>]   (only those scenes; use this to check a fix)
-- npm test        (unit tests: timing, caption timing, cleanWords, cues; ~2 s, no Whisper or render needed)
-- npm run test:visual [-- --update]   (11 reference frames of a fixture; ~30 s; see ADR 21)
+- npm test        (226 unit tests; ~3 s, no Whisper or render needed)
+- npm run test:visual [-- --update]   (12 reference frames of a fixture; ~30 s; see ADR 21)
 
 ## Frame-check budget (Claude tokens)
 Each frame read costs about 1.2K tokens; checking every scene of a 10-minute video would be about 300K.
@@ -46,7 +52,8 @@ Each frame read costs about 1.2K tokens; checking every scene of a 10-minute vid
 - Update docs/STATUS.md at the end of each session.
 
 ## Reference
-- handover/HANDOVER.md: original brief, scope, steps and acceptance checks.
-- localdocs/decisions.md: chat decisions. localdocs/phases.md: progress.
-- claude/: Claude's wiki.
-- handover/, localdocs/ and claude/ are local only (gitignored).
+- docs/STATUS.md: current state. docs/adr/: why things are the way they are (24 ADRs). docs/cost.md: time, size and token costs.
+- claude/making-a-video.md: the video workflow, narration rules, scene choice. claude/features.md: every feature with snippets.
+- localdocs/TUTORIAL.md: Kapil's own short guide. localdocs/decisions.md: chat decisions. localdocs/phases.md: progress and roadmap.
+- examples/demo/: tracked sample project. handover/HANDOVER.md: the original brief.
+- handover/, localdocs/, claude/ and projects/ are local only (gitignored); projects/ is a separate private repo.
