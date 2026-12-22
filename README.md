@@ -143,7 +143,7 @@ Verified on 2026-12-22 on the target machine (Windows 11, 4 cores, 16 GB RAM) wi
 
 In priority order:
 
-Nothing scheduled. Parked: an optional bigger Whisper model (`small.en`) for noisy recordings.
+Nothing scheduled. Parked: an optional bigger Whisper model (`small.en`) for noisy recordings, and a thumbnail generator.
 Not planned: filler-word removal (done in Audacity before export).
 
 Parked: background music with ducking (F8). There is no music to use, and any track would need a licence that rules out copyright claims. The design is simple if it is ever wanted: duck the music under speech using the word times in `words.json`.
