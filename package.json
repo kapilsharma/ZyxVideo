@@ -1,0 +1,32 @@
+{
+  "name": "zyxvideo",
+  "version": "0.1.0",
+  "description": "Turn scenes.json + voice.mp3 into a captioned 1080p video with Remotion",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
+  "scripts": {
+    "validate": "tsx scripts/validate.ts",
+    "preview": "tsx scripts/preview.ts",
+    "render": "tsx scripts/render.ts",
+    "render:draft": "tsx scripts/render.ts --draft",
+    "make-tone": "tsx scripts/make-tone.ts",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.551",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3"
+  }
+}

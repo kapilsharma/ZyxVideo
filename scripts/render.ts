@@ -1,0 +1,54 @@
+// npm run render -- <name>        -> out/<name>.mp4        (1920x1080)
+// npm run render:draft -- <name>  -> out/<name>-draft.mp4  (1280x720, faster)
+import path from "node:path";
+import {
+  FFPROBE,
+  OUT_DIR,
+  ROOT,
+  hasFlag,
+  loadProject,
+  projectNameFromArgs,
+  run,
+  runRemotion,
+  writePropsFile,
+} from "./lib";
+
+const draft = hasFlag("--draft");
+const project = loadProject(projectNameFromArgs());
+const propsFile = writePropsFile(project);
+const output = path.join(OUT_DIR, `${project.name}${draft ? "-draft" : ""}.mp4`);
+
+const args = [
+  "render",
+  "src/index.ts",
+  "Video",
+  output,
+  `--props=${propsFile}`,
+  "--codec=h264",
+];
+// 1920 * 2/3 = 1280, 1080 * 2/3 = 720.
+if (draft) args.push("--scale=0.6666666666666666", "--crf=28");
+
+console.log(`Rendering ${draft ? "draft (720p)" : "full (1080p)"}: ${path.relative(ROOT, output)}`);
+const started = Date.now();
+runRemotion(args);
+const seconds = ((Date.now() - started) / 1000).toFixed(1);
+
+const probe = JSON.parse(
+  run(FFPROBE, [
+    "-v", "error",
+    "-show_entries", "stream=codec_type,codec_name,width,height,r_frame_rate:format=duration",
+    "-of", "json",
+    output,
+  ]),
+) as {
+  streams: { codec_type: string; codec_name: string; width?: number; height?: number; r_frame_rate?: string }[];
+  format: { duration: string };
+};
+
+const v = probe.streams.find((s) => s.codec_type === "video");
+const a = probe.streams.find((s) => s.codec_type === "audio");
+console.log(`\n✔ ${path.relative(ROOT, output)} rendered in ${seconds}s`);
+console.log(`  video: ${v ? `${v.codec_name} ${v.width}x${v.height} @ ${v.r_frame_rate}` : "MISSING"}`);
+console.log(`  audio: ${a ? a.codec_name : "MISSING"}`);
+console.log(`  duration: ${Number(probe.format.duration).toFixed(2)}s`);

@@ -1,0 +1,28 @@
+{
+  "title": "What is a message queue?",
+  "fps": 30,
+  "voice": "voice.mp3",
+  "scenes": [
+    {
+      "id": "s1",
+      "type": "title",
+      "text": "What is a message queue?",
+      "subtitle": "System design in 90 seconds",
+      "narration": "A message queue lets two services talk without waiting for each other."
+    },
+    {
+      "id": "s2",
+      "type": "bullets",
+      "heading": "Why use one",
+      "items": ["Decouples services", "Absorbs traffic spikes", "Retries failed work"],
+      "narration": "There are three main reasons teams add a queue."
+    },
+    {
+      "id": "s3",
+      "type": "title",
+      "text": "Producer → Queue → Consumer",
+      "subtitle": "The producer never waits for the consumer",
+      "narration": "The producer drops a message on the queue, and the consumer picks it up when it is ready."
+    }
+  ]
+}
