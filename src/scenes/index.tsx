@@ -3,6 +3,7 @@ import type { Scene } from "../schema";
 import type { TimedScene } from "../timing";
 import { Bullets } from "./Bullets";
 import { Chart } from "./Chart";
+import { Chart3d } from "./Chart3d";
 import { Code } from "./Code";
 import { Flow } from "./Flow";
 import { Split } from "./Split";
@@ -32,6 +33,8 @@ export const SceneView: React.FC<{ scene: Scene; timed: TimedScene; project: str
       return <Flow scene={scene} timed={timed} />;
     case "table":
       return <Table scene={scene} timed={timed} />;
+    case "chart3d":
+      return <Chart3d scene={scene} timed={timed} />;
     case "split":
       return <Split scene={scene} timed={timed} project={project} />;
     default: {

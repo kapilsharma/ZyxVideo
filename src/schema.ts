@@ -147,6 +147,22 @@ export const splitSceneSchema = z.object({
   divider: z.enum(["line", "vs"]).default("line"),
 });
 
+// Drawn 3D bar chart (ADR 22): one row of bars per series, rows one behind the other.
+export const chart3dSceneSchema = z.object({
+  ...sceneBase,
+  type: z.literal("chart3d"),
+  heading: z.string().optional(),
+  categories: z.array(z.string()).min(2, "a 3D chart needs at least two categories").max(12, "at most 12 categories fit"),
+  // Front row first. Each row appears when its name is spoken.
+  series: z
+    .array(z.object({ name: z.string().min(1), values: z.array(z.number().min(0, "3D bars cannot be negative")) }))
+    .min(1)
+    .max(4, "at most 4 series (rows) fit"),
+  unit: z.string().optional(),
+  // "swing": the viewing angle moves slowly back and forth.
+  camera: z.enum(["fixed", "swing"]).default("fixed"),
+});
+
 export const sceneSchema = z.discriminatedUnion("type", [
   titleSceneSchema,
   bulletsSceneSchema,
@@ -156,6 +172,7 @@ export const sceneSchema = z.discriminatedUnion("type", [
   flowSceneSchema,
   tableSceneSchema,
   splitSceneSchema,
+  chart3dSceneSchema,
 ]);
 
 export const scenesFileSchema = z
@@ -271,6 +288,17 @@ export const scenesFileSchema = z
           });
         }
       }
+      if (scene.type === "chart3d") {
+        scene.series.forEach((sr, k) => {
+          if (sr.values.length !== scene.categories.length) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["scenes", i, "series", k, "values"],
+              message: `series "${sr.name}" has ${sr.values.length} values, expected ${scene.categories.length} (one per category)`,
+            });
+          }
+        });
+      }
       if (scene.type === "chart" && scene.kind === "line" && scene.data.length < 2) {
         ctx.addIssue({ code: "custom", path: ["scenes", i, "data"], message: "a line chart needs at least two points" });
       }
@@ -285,6 +313,7 @@ export type ChartScene = z.infer<typeof chartSceneSchema>;
 export type FlowScene = z.infer<typeof flowSceneSchema>;
 export type TableScene = z.infer<typeof tableSceneSchema>;
 export type SplitScene = z.infer<typeof splitSceneSchema>;
+export type Chart3dScene = z.infer<typeof chart3dSceneSchema>;
 export type SplitPanel = SplitScene["left"];
 export type FlowNode = FlowScene["nodes"][number];
 export type FlowNodeKind = (typeof flowNodeKinds)[number];

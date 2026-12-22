@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import type { ChartScene } from "../schema";
 import { theme } from "../theme";
+import { axisTicks, fmt, niceMax } from "../chart-scale";
 import { SceneHeading } from "./SceneHeading";
 
 // 2D bar and line charts in plain SVG (no chart library, ADR 9).
@@ -10,23 +11,6 @@ const H = 600;
 const M = { top: 50, right: 40, bottom: 70, left: 120 }; // margins for labels
 const PW = W - M.left - M.right;
 const PH = H - M.top - M.bottom;
-
-// Round the axis maximum up to 1, 1.5, 2, 2.5 or 5 x 10^n so ticks are readable.
-const niceMax = (v: number) => {
-  if (v <= 0) return 1;
-  const p = 10 ** Math.floor(Math.log10(v));
-  return ([1, 1.5, 2, 2.5, 5, 10].find((f) => f * p >= v) ?? 10) * p;
-};
-// Gridlines at a round step (1, 2, 2.5 or 5 x 10^n) giving 3-5 intervals, e.g. 1500 -> 0/500/1000/1500.
-const axisTicks = (max: number) => {
-  const p = 10 ** Math.floor(Math.log10(max));
-  const steps = [0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5].map((f) => f * p);
-  const step =
-    steps.find((st) => Math.abs(max / st - Math.round(max / st)) < 1e-9 && max / st >= 3 && max / st <= 5) ?? max / 4;
-  return Array.from({ length: Math.round(max / step) + 1 }, (_, i) => i * step);
-};
-const fmt = (v: number) =>
-  Math.abs(v) >= 1000 ? `${+(v / 1000).toFixed(1)}k` : `${+v.toFixed(Math.abs(v) < 10 ? 1 : 0)}`;
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 

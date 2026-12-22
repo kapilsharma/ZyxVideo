@@ -57,6 +57,12 @@ export const spec: ScenesFile = scenesFileSchema.parse({
       right: { title: "Bad", tone: "bad", items: ["Right point"] },
       narration: "Good on the left and bad on the right.",
     },
+    {
+      id: "chart3d", type: "chart3d", heading: "3D chart", unit: "k",
+      categories: ["mon", "tue", "wed", "thu"],
+      series: [{ name: "Front", values: [2, 3, 2.5, 4] }, { name: "Back", values: [1, 6, 8, 3] }],
+      narration: "Front row first and the back row behind.",
+    },
   ],
 });
 
@@ -88,4 +94,5 @@ export const checks: { name: string; scene: string; at: number }[] = [
   { name: "flow-highlight", scene: "flow", at: 0.97 },
   { name: "table", scene: "table", at: 0.95 },
   { name: "split", scene: "split", at: 0.9 },
+  { name: "chart3d", scene: "chart3d", at: 0.95 },
 ];

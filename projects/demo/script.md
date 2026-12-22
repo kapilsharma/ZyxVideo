@@ -18,7 +18,7 @@ Teams add a queue for three reasons. It decouples services, it absorbs traffic s
 **s4 · line chart: incoming requests**
 Here is a traffic spike. Requests jump from two hundred to twelve hundred per second for a few minutes. Without a queue, the database would fall over.
 
-**s5 · bar chart: queue backlog**
+**s5 · 3D chart: consumers vs backlog**
 With a queue, the extra work simply waits. The backlog grows during the spike, then the consumers drain it once traffic calms down.
 
 **s6 · code: producer**

@@ -70,17 +70,14 @@
     },
     {
       "id": "s5",
-      "type": "chart",
-      "kind": "bar",
-      "heading": "Messages waiting in the queue",
-      "data": [
-        { "label": "10:02", "value": 0 },
-        { "label": "10:03", "value": 3500 },
-        { "label": "10:04", "value": 9800 },
-        { "label": "10:05", "value": 14200 },
-        { "label": "10:06", "value": 11000 },
-        { "label": "10:07", "value": 5200 },
-        { "label": "10:08", "value": 800 }
+      "type": "chart3d",
+      "heading": "Messages per minute",
+      "unit": "k",
+      "camera": "swing",
+      "categories": ["10:02", "10:03", "10:04", "10:05", "10:06", "10:07", "10:08"],
+      "series": [
+        { "name": "Consumers", "values": [6, 6.2, 6.1, 6, 6.2, 6.1, 6] },
+        { "name": "Backlog", "values": [0, 3.5, 9.8, 14.2, 11, 5.2, 0.8] }
       ],
       "narration": "With a queue, the extra work simply waits. The backlog grows during the spike, then the consumers drain it once traffic calms down."
     },
