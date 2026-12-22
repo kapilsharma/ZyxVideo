@@ -1,0 +1,19 @@
+node_modules/
+out/
+handover/
+localdocs/
+claude/
+
+# Whisper binaries and models (large, machine-specific)
+whisper.cpp/
+whisper/
+
+# Remotion / build output
+build/
+.remotion/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+.env

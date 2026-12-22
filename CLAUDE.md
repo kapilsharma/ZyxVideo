@@ -1,0 +1,34 @@
+# Video pipeline
+
+Goal: turn projects/<name>/scenes.json + voice.mp3 into out/<name>.mp4 using Remotion.
+
+## Rules
+- The contract is src/schema.ts (Zod). Never change it without adding an ADR in docs/adr/.
+- Scene timing comes from words.json (Whisper). Never hardcode durations.
+- Local and open-source only. No paid APIs, no downloading third-party video.
+- Keep dependencies minimal. Ask before adding any new one.
+- Every scene type needs: a component in src/scenes, a schema entry, a sample in projects/demo.
+- Windows 11 is the target machine. Prefer Node scripts over shell scripts. Pass render props via files, not inline JSON.
+- Prefer small, working steps. After each step run: npm run validate -- demo && npm run render:draft -- demo
+- Record every decision taken in chat as a one-line summary in localdocs/decisions.md (newest at the bottom). Architecture-level decisions also get an ADR in docs/adr/.
+- When a step starts or finishes, update localdocs/phases.md (status table and the "N of M steps" progress line).
+- claude/ is Claude's own wiki (gitignored). Read claude/README.md at the start of a session; add pages for gotchas, how-tos and lessons learned, and keep its index current.
+- ffmpeg/ffprobe are not on PATH. Use the copies bundled in node_modules/@remotion/compositor-win32-x64-msvc/.
+- Do not run a render and Whisper at the same time (low free RAM).
+
+## Commands
+- npm run validate -- <name>
+- npm run captions -- <name>
+- npm run preview -- <name>
+- npm run render -- <name>
+- npm run render:draft -- <name>
+
+## Definition of done for any change
+- Validation passes, the draft render completes, and you describe what you saw in the output frames.
+- Update docs/STATUS.md at the end of each session.
+
+## Reference
+- handover/HANDOVER.md: original brief, scope, steps and acceptance checks.
+- localdocs/decisions.md: chat decisions. localdocs/phases.md: progress.
+- claude/: Claude's wiki.
+- handover/, localdocs/ and claude/ are local only (gitignored).
