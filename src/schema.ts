@@ -91,6 +91,19 @@ export const flowSceneSchema = z.object({
   packets: z.boolean().default(true),
 });
 
+export const tableSceneSchema = z.object({
+  ...sceneBase,
+  type: z.literal("table"),
+  heading: z.string().optional(),
+  // Header row. The first header may be "" (the row-label column).
+  columns: z.array(z.string()).min(2, "a table needs at least two columns").max(4, "at most 4 columns fit"),
+  // Each row: one cell per column. A row appears when its first cell is spoken.
+  // Cells that are exactly ✓/✔ or ✗/✘ are coloured green/red.
+  rows: z.array(z.array(z.string())).min(1, "a table needs at least one row").max(7, "at most 7 rows fit"),
+  // Optional: 0-based column to emphasise (e.g. the recommended option).
+  highlightColumn: z.number().int().min(0).optional(),
+});
+
 export const sceneSchema = z.discriminatedUnion("type", [
   titleSceneSchema,
   bulletsSceneSchema,
@@ -98,6 +111,7 @@ export const sceneSchema = z.discriminatedUnion("type", [
   imageSceneSchema,
   chartSceneSchema,
   flowSceneSchema,
+  tableSceneSchema,
 ]);
 
 export const scenesFileSchema = z
@@ -181,6 +195,24 @@ export const scenesFileSchema = z
           }
         });
       }
+      if (scene.type === "table") {
+        scene.rows.forEach((row, k) => {
+          if (row.length !== scene.columns.length) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["scenes", i, "rows", k],
+              message: `row ${k + 1} has ${row.length} cells, expected ${scene.columns.length} (one per column)`,
+            });
+          }
+        });
+        if (scene.highlightColumn !== undefined && scene.highlightColumn >= scene.columns.length) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["scenes", i, "highlightColumn"],
+            message: `column ${scene.highlightColumn} does not exist (table has ${scene.columns.length} columns, counting from 0)`,
+          });
+        }
+      }
       if (scene.type === "chart" && scene.kind === "line" && scene.data.length < 2) {
         ctx.addIssue({ code: "custom", path: ["scenes", i, "data"], message: "a line chart needs at least two points" });
       }
@@ -193,6 +225,7 @@ export type CodeScene = z.infer<typeof codeSceneSchema>;
 export type ImageScene = z.infer<typeof imageSceneSchema>;
 export type ChartScene = z.infer<typeof chartSceneSchema>;
 export type FlowScene = z.infer<typeof flowSceneSchema>;
+export type TableScene = z.infer<typeof tableSceneSchema>;
 export type FlowNode = FlowScene["nodes"][number];
 export type FlowNodeKind = (typeof flowNodeKinds)[number];
 export type CodeLanguage = (typeof codeLanguages)[number];

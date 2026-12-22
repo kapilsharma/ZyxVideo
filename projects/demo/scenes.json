@@ -36,9 +36,15 @@
     },
     {
       "id": "s3",
-      "type": "bullets",
-      "heading": "Why use one",
-      "items": ["Decouples services", "Absorbs traffic spikes", "Retries failed work"],
+      "type": "table",
+      "heading": "Direct call vs queue",
+      "columns": ["", "Direct call", "Queue"],
+      "rows": [
+        ["Decouples services", "✗", "✓"],
+        ["Absorbs traffic spikes", "✗", "✓"],
+        ["Retries failed work", "✗", "✓"]
+      ],
+      "highlightColumn": 2,
       "narration": "Teams add a queue for three reasons. It decouples services, it absorbs traffic spikes, and it retries failed work."
     },
     {

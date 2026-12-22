@@ -12,7 +12,7 @@ A producer sends messages to the queue. A consumer receives them later, at its o
 **s2b · image (diagram-offline.svg)**
 Neither side needs the other to be online.
 
-**s3 · bullets: Why use one**
+**s3 · table: Direct call vs queue**
 Teams add a queue for three reasons. It decouples services, it absorbs traffic spikes, and it retries failed work.
 
 **s4 · line chart: incoming requests**
