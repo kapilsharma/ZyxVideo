@@ -143,6 +143,16 @@ export const buildTimeline = (spec: ScenesFile, words: Word[]): Timeline => {
     }
   }
 
+  // Heard words between one scene's last match and the next scene's first match belong to the
+  // earlier scene (a misheard last word like "work" -> "for." still counts as its speech).
+  ok.forEach((span, s) => {
+    const lastHeard = s + 1 < ok.length ? ok[s + 1].firstWord - 1 : words.length - 1;
+    if (lastHeard > span.lastWord) {
+      span.lastWord = lastHeard;
+      span.end = words[lastHeard].endMs;
+    }
+  });
+
   // Scene boundaries: each scene starts just before its first word and runs until the next scene starts.
   const lastEnd = words[ok[ok.length - 1].lastWord].endMs;
   const startsMs = ok.map((span, s) =>

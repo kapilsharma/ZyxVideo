@@ -13,7 +13,7 @@ Measured on 2026-12-22 against ffmpeg silence detection:
 1. `scripts/transcribe.ts` runs whisper.cpp with `--dtw base.en --no-flash-attn`. A word's start is its DTW time minus 80 ms. Its end is the next word's start, capped at `150 + 70 × characters` ms. Sub-word tokens and punctuation merge into the previous word. Output is `words.json` with the voice file's SHA-1, so a re-recorded voice is detected.
 2. `src/timing.ts` normalises both texts (lowercase, no punctuation, "2" = "two") and runs one global edit-distance alignment of all narration tokens against all heard tokens. Near-identical words count as matches.
 3. A scene fails validation, naming the scene, if fewer than 50% of its narration words were heard, or if scenes come out of spoken order.
-4. Scene *i* starts 150 ms before its first word (scene 1 starts at 0) and ends where scene *i+1* starts. The last scene ends 600 ms after its last word. A scene longer than narration + 1 s is a warning, not an error, because the silence is in the recording (trimming it is F6).
+4. Heard words between two scenes' matches count toward the earlier scene (a misheard last word still counts as its speech). Scene *i* starts 150 ms before its first word (scene 1 starts at 0) and ends where scene *i+1* starts. The last scene ends 600 ms after its last word. A scene longer than narration + 1 s is a warning, not an error, because the silence is in the recording (trimming it is F6).
 5. Timing runs in Node (`scripts/lib.ts`). The result goes to Remotion in the props file as `{ project, spec, timeline, words }`. Components never read files.
 
 ## Consequences
