@@ -26,15 +26,18 @@ Goal: turn projects/<name>/scenes.json + voice.mp3 into out/<name>.mp4 using Rem
 - npm run render:draft -- <name>
 - npm run render:draft -- <name> --scene <id>[,<id>]   (only those scenes; use this to check a fix)
 - npm test        (unit tests: timing, caption timing, cleanWords, cues; ~2 s, no Whisper or render needed)
+- npm run test:visual [-- --update]   (11 reference frames of a fixture; ~30 s; see ADR 21)
 
 ## Frame-check budget (Claude tokens)
 Each frame read costs about 1.2K tokens; checking every scene of a 10-minute video would be about 300K.
 - Use `npm run validate` output first: match %, timings and warnings cost almost nothing.
+- For rendering regressions, use `npm run test:visual` (pixel comparison, no tokens) instead of reading frames; read only the `.diff.png` of a failing check.
 - Read frames only for: scene types or settings that changed, scenes with a warning or match below 80%, and up to 5 caption spot checks.
 - Long videos (over 3 minutes): at most about 15 frames per review round unless Kapil asks for more. Say which scenes were not looked at.
 - After fixing one scene, check it with `--scene <id>` instead of a full draft. See docs/cost.md.
 
 ## Definition of done for any change
+- `npm run test:visual` passes after any change to scene components, theme, layout, captions or transitions. If the change is intended, run `-- --update`, look at the changed references, and say which ones changed.
 - `npm test` passes. A change to src/timing.ts, src/cues.ts, src/text.ts or scripts/clean-words.ts comes with a test.
 - Validation passes, the draft render completes, and you describe what you saw in the output frames.
 - Update docs/STATUS.md at the end of each session.

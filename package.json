@@ -16,7 +16,8 @@
     "captions": "tsx scripts/transcribe.ts",
     "test-voice": "tsx scripts/test-voice.ts",
     "typecheck": "tsc",
-    "test": "tsx --test \"tests/**/*.test.ts\""
+    "test": "tsx --test \"tests/**/*.test.ts\"",
+    "test:visual": "tsx scripts/visual.ts"
   },
   "dependencies": {
     "@remotion/cli": "4.0.551",

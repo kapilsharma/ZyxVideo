@@ -24,6 +24,7 @@ npm run render:draft -- demo --scene s3   # just one scene (or s3,s5), with audi
 npm run render -- demo         # out/demo.mp4 at 1920x1080
 npm run preview -- demo        # Remotion Studio in the browser; reloads itself when scenes.json, words.json, the voice or images change
 npm test                       # unit tests for timing, captions and cues (no Whisper, no render)
+npm run test:visual            # renders 11 check frames of a fixture and compares them with reference images
 ```
 
 A project is a folder: `projects/<name>/` with `scenes.json`, the voice file, any images, and the generated `words.json`. Re-run `captions` after every new recording; `validate` refuses a stale `words.json`.
@@ -108,6 +109,7 @@ The contract is `src/schema.ts` (Zod). Adding a scene type takes a schema entry,
 | 18 | Two-column (split) scene; caption band layout fix |
 | 19 | Curved arrows and path highlighting in flow diagrams |
 | 20 | Faster iteration: live preview and per-scene drafts |
+| 21 | Render-level visual checks |
 
 ## What works
 
@@ -126,7 +128,8 @@ Verified on 2026-12-22 on the target machine (Windows 11, 4 cores, 16 GB RAM) wi
 
 ## What is fragile
 
-- **Tests cover the timing logic only** (172 unit tests: alignment, scene boundaries, caption timing and line splitting, Whisper clean-up, bullet cues, silence trimming, transitions, flow diagrams, tables, split panels, scene layout, per-scene ranges). Scene components and rendering are checked by looking at frames, not by tests.
+- **Visual checks use this machine's fonts and Chrome:** `npm run test:visual` references must be regenerated (`-- --update`) on another OS or after a Remotion upgrade.
+- **Unit tests cover the timing logic** (172 unit tests: alignment, scene boundaries, caption timing and line splitting, Whisper clean-up, bullet cues, silence trimming, transitions, flow diagrams, tables, split panels, scene layout, per-scene ranges). Scene components are covered by `npm run test:visual` (11 reference frames, ADR 21).
 - **whisper.cpp is pinned to 1.9.2** and needs a folder workaround (`Release/` → `build/bin/`). Later releases do not ship the Windows zip the installer expects (ADR 7).
 - **DTW timing depends on `--no-flash-attn`.** Without it, word times can be off by 1.5 s. The transcribe script warns if DTW is missing.
 - **Narration must match the recording:** at least 50% of each scene's words. Ad-libs are not shown in captions (ADR 10).
@@ -140,9 +143,8 @@ Verified on 2026-12-22 on the target machine (Windows 11, 4 cores, 16 GB RAM) wi
 
 In priority order:
 
-1. **An optional bigger Whisper model** (`small.en`) for noisy recordings, behind a flag.
-2. **Render-level checks:** a test that renders a few stills of a fixture project and compares them with reference images.
-3. **Filler-word removal ("um", "uh"):** needs a transcription setting or model that keeps fillers, since `base.en` usually drops them.
+Nothing scheduled. Parked: an optional bigger Whisper model (`small.en`) for noisy recordings.
+Not planned: filler-word removal (done in Audacity before export).
 
 Parked: background music with ducking (F8). There is no music to use, and any track would need a licence that rules out copyright claims. The design is simple if it is ever wanted: duck the music under speech using the word times in `words.json`.
 

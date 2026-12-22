@@ -2,6 +2,7 @@ import React from "react";
 import { Composition } from "remotion";
 import { loadPreviewProps } from "./preview-data";
 import { Video, type VideoProps } from "./Video";
+import { VisualCheck, type VisualCheckProps } from "./VisualCheck";
 
 // Renders get their props from a props file (scripts/render.ts). Studio uses the live preview
 // props written by scripts/preview.ts; the placeholder only keeps the composition valid.
@@ -37,6 +38,7 @@ const placeholderProps: VideoProps = {
 const defaultProps: VideoProps = loadPreviewProps() ?? placeholderProps;
 
 export const RemotionRoot: React.FC = () => (
+  <>
   <Composition
     id="Video"
     component={Video}
@@ -50,4 +52,21 @@ export const RemotionRoot: React.FC = () => (
       durationInFrames: props.timeline.durationInFrames,
     })}
   />
+  {/* Test-only: used by npm run test:visual (ADR 21). */}
+  <Composition
+    id="VisualCheck"
+    component={VisualCheck}
+    width={1920}
+    height={1080}
+    fps={30}
+    durationInFrames={1}
+    defaultProps={{ ...defaultProps, checkFrames: [0] } satisfies VisualCheckProps}
+    // As long as the video: Remotion clamps the (frozen) frame to the composition length.
+    // The visual script renders only the first checkFrames.length frames.
+    calculateMetadata={({ props }) => ({
+      fps: props.spec.fps,
+      durationInFrames: Math.max(props.checkFrames.length, props.timeline.durationInFrames),
+    })}
+  />
+  </>
 );
