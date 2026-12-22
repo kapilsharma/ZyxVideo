@@ -1,0 +1,8 @@
+# Copy this file to .private-words (gitignored) and list words that must never appear in a
+# commit to this public repo: one per line, case-insensitive, at least 3 characters.
+# Your git email (git config user.email) is always checked, even without this file.
+#
+# Examples (replace with your own):
+# +91 98xxx xxxxx
+# my-home-street
+# my-other-email@example.com

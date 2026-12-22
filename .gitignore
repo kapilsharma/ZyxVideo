@@ -25,3 +25,6 @@ projects/
 
 # Written by npm run preview (live props for Remotion Studio).
 src/generated/*.json
+
+# Personal words for the pre-commit privacy check (ADR 24).
+.private-words

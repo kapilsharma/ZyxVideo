@@ -1,0 +1,4 @@
+#!/bin/sh
+# Privacy check for this public repo (ADR 24). Enabled by `npm install` (prepare script),
+# or by hand: git config core.hooksPath .githooks
+exec node node_modules/tsx/dist/cli.mjs scripts/check-commit.ts

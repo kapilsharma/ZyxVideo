@@ -17,7 +17,8 @@
     "test-voice": "tsx scripts/test-voice.ts",
     "typecheck": "tsc",
     "test": "tsx --test \"tests/**/*.test.ts\"",
-    "test:visual": "tsx scripts/visual.ts"
+    "test:visual": "tsx scripts/visual.ts",
+    "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {
     "@remotion/cli": "4.0.551",

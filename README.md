@@ -37,6 +37,10 @@ npm run test-voice -- demo     # TEST ONLY: Windows TTS reads the narrations int
 npm run captions -- demo
 ```
 
+## Privacy
+
+This repository is public; your videos are not. `projects/` (scripts, recordings, `words.json`) is gitignored and can be its own private git repository for backup. A pre-commit check (enabled by `npm install`) refuses commits that add private folders, audio or video files, files over 1 MB, or any word listed in a gitignored `.private-words` file (see `.private-words.example`), plus your git email. Details: ADR 24.
+
 ## Scene file
 
 ```json
@@ -114,6 +118,7 @@ The contract is `src/schema.ts` (Zod). Adding a scene type takes a schema entry,
 | 21 | Render-level visual checks |
 | 22 | Drawn 3D bar charts (phase 3) |
 | 23 | All of `projects/` stays local; sample in `examples/demo/` |
+| 24 | Pre-commit privacy check; `projects/` as a private repository |
 
 ## What works
 
