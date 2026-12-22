@@ -130,19 +130,22 @@ export const detectSilences = (file: string, thresholdDb: number, durationMs: nu
   return parseSilences(res.stderr, durationMs);
 };
 
-// Writes the trimmed recording next to the original as <voice>.trimmed.wav (gitignored).
+// Writes the trimmed recording next to the original as <voice>.trimmed.m4a (gitignored).
+// AAC 256 kbit/s: transparent quality, ~19 MB per 10 min (WAV was ~110 MB). Remotion's
+// bundled ffmpeg has no FLAC encoder.
 const writeTrimmedAudio = (project: LoadedProject, cuts: Interval[], durationMs: number): string => {
   const segments = keptSegments(cuts, durationMs);
   const parts = segments.map(
     (seg, i) => `[0:a]atrim=start=${seg.startMs / 1000}:end=${seg.endMs / 1000},asetpts=PTS-STARTPTS[a${i}]`,
   );
   const filter = `${parts.join(";")};${segments.map((_, i) => `[a${i}]`).join("")}concat=n=${segments.length}:v=0:a=1[out]`;
-  const name = `${path.basename(project.spec.voice, path.extname(project.spec.voice))}.trimmed.wav`;
+  const name = `${path.basename(project.spec.voice, path.extname(project.spec.voice))}.trimmed.m4a`;
   run(FFMPEG, [
     "-y", "-hide_banner", "-loglevel", "error",
     "-i", project.voicePath,
     "-filter_complex", filter, "-map", "[out]",
-    "-c:a", "pcm_s16le",
+    "-c:a", "libfdk_aac", "-b:a", "256k",
+    "-f", "mp4", // the build has no "ipod" muxer that .m4a would pick
     path.join(project.dir, name),
   ]);
   return name;

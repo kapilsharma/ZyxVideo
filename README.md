@@ -47,7 +47,7 @@ npm run captions -- demo
 }
 ```
 
-Optional: `"trimSilence": { "maxPauseMs": 500 }` shortens every pause in the recording to at most 500 ms in the video. The recording itself is not changed; a trimmed copy is written at render time. Add `"thresholdDb": -30` for a noisy room.
+Optional: `"trimSilence": { "maxPauseMs": 500 }` shortens every pause in the recording to at most 500 ms in the video. The recording itself is not changed; a trimmed copy (AAC) is written at render time. Add `"thresholdDb": -30` for a noisy room.
 
 Optional: `"captions": { "position": "top", "fontSize": 44, "maxChars": 36 }` changes where captions appear, their size and the longest line (defaults: bottom, 52, 42). `"enabled": false` turns them off.
 
