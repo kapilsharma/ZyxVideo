@@ -23,6 +23,6 @@ Faster iteration (ADR 20): `npm run preview` reloads itself on project changes (
 Visual checks (ADR 21): `npm run test:visual` renders 11 fixture frames in one pass and compares pixels with tests/visual/reference (0.01% threshold); catches the old caption-band bug (11/11 fail) and a changed ✓ colour (1/11 fail).
 Tests: `npm test`: 183 unit tests (timing, caption timing, caption lines, cleanWords, cues, trim, transitions), mutation-checked.
 Broken or fragile: see README "What is fragile" (visual references are machine-specific (fonts, Chrome); whisper.cpp pinned 1.9.2 + folder workaround; DTW needs --no-flash-attn; regex highlighter; Windows fonts; blank frame 0 on titles).
-Next step: Go/no-go review by Kapil (handover section 12). Phase 2 closed 2026-12-22. Nothing scheduled. Parked: background music (no music; copyright), bigger Whisper model (add if needed), thumbnail generator (video focus; maybe later). Not planned: filler removal (Audacity). Next: a real system design video, or the go/no-go review.
+Next step: Phase 3 (optional 3D charts), then the personal tutorial, then real video projects. Go/no-go: continue (2026-12-22).
 Render times: 1080p 76.5 s real-voice demo: 145 s. 720p draft 76.5 s: 100-109 s. 1080p 84 s TTS demo: 295 s. 720p draft 84 s TTS: 172-238 s. Transcribe 76 s real voice: 33 s.
 Decisions needing Kapil: go/no-go.
