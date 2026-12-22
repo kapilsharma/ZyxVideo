@@ -26,7 +26,12 @@ npm run preview -- demo        # Remotion Studio in the browser
 
 A project is a folder: `projects/<name>/` with `scenes.json`, the voice file, any images, and the generated `words.json`. Re-run `captions` after every new recording; `validate` refuses a stale `words.json`.
 
-No recording yet? `npm run test-voice -- <name> --force` reads the narrations with the built-in Windows voice. This is for testing only.
+**Voice recordings are not in git** (`projects/*/voice.*` and `words.json` are gitignored). To render the demo from a fresh clone, record `projects/demo/script.md` as `projects/demo/voice.mp3` (any quiet room; a phone or headset mic beats a laptop mic). Or create a test voice with the built-in Windows voice:
+
+```bash
+npm run test-voice -- demo     # TEST ONLY: Windows TTS reads the narrations into voice.mp3
+npm run captions -- demo
+```
 
 ## Scene file
 
@@ -41,7 +46,7 @@ No recording yet? `npm run test-voice -- <name> --force` reads the narrations wi
 }
 ```
 
-Each scene has an `id`, a `type` and the `narration` spoken during it. **There are no durations.** Each scene starts and ends where its narration is heard in the recording. Narration must match what is said; small slips are fine.
+Each scene has an `id`, a `type` and the `narration` spoken during it. **There are no durations.** Each scene starts and ends where its narration is heard in the recording. Narration must match what is said; small slips are fine. Captions show the narration text, timed to the recording, so Whisper's mishearings never reach the screen.
 
 | Type | Required | Optional |
 |------|----------|----------|
@@ -51,12 +56,12 @@ Each scene has an `id`, a `type` and the `narration` spoken during it. **There a
 | `image` | `src` (.png/.jpg/.webp/.svg in the project folder) | `heading` |
 | `chart` | `kind` (`bar` or `line`), `data[]` of `{label, value}` | `heading`, `unit` |
 
-`projects/demo` uses every type (84 s, "What is a message queue?").
+`projects/demo` uses every type ("What is a message queue?", ~76 s with a real recording).
 
 ## Architecture
 
 1. `npm run captions`: whisper.cpp (DTW word timing) turns the voice into `words.json`.
-2. `src/timing.ts` aligns each scene's narration with those words to get scene start and end frames. `scripts/*` pass the scenes, timeline and words to Remotion through a props file.
+2. `src/timing.ts` aligns the narration with those words to get scene start and end frames and a time for every script word. `scripts/*` pass the scenes and timeline to Remotion through a props file.
 3. Remotion renders `src/Video.tsx`: one `<Sequence>` per scene (`src/scenes/*`), plus `src/captions/Captions.tsx` and the voice track.
 
 The contract is `src/schema.ts` (Zod). Decisions are in `docs/adr/`.

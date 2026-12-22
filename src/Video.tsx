@@ -5,20 +5,17 @@ import type { ScenesFile } from "./schema";
 import { SceneView } from "./scenes";
 import { theme } from "./theme";
 import type { Timeline } from "./timing";
-import type { Word } from "./words";
 
 export type VideoProps = {
   // Folder name under projects/ (served as the Remotion public dir).
   project: string;
   // The validated scenes.json.
   spec: ScenesFile;
-  // Scene timing derived from words.json by src/timing.ts (computed in the Node scripts).
+  // Scene timing and caption words derived from words.json by src/timing.ts (computed in the Node scripts).
   timeline: Timeline;
-  // Whisper words for captions.
-  words: Word[];
 };
 
-export const Video: React.FC<VideoProps> = ({ project, spec, timeline, words }) => (
+export const Video: React.FC<VideoProps> = ({ project, spec, timeline }) => (
   <AbsoluteFill style={{ background: theme.background, fontFamily: theme.fontFamily }}>
     {/* Scenes use the area above the caption band. */}
     <AbsoluteFill style={{ bottom: theme.captionBand }}>
@@ -28,7 +25,7 @@ export const Video: React.FC<VideoProps> = ({ project, spec, timeline, words }) 
         </Sequence>
       ))}
     </AbsoluteFill>
-    <Captions words={words} />
+    <Captions words={timeline.captions} />
     <Audio src={staticFile(`${project}/${spec.voice}`)} />
   </AbsoluteFill>
 );

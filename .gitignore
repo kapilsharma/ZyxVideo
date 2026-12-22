@@ -17,3 +17,7 @@ build/
 Thumbs.db
 *.log
 .env
+
+# Voice recordings are personal and stay local; words.json is generated from them.
+projects/*/voice.*
+projects/*/words.json

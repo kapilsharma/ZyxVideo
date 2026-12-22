@@ -20,7 +20,7 @@ const project = loadProject(projectNameFromArgs());
 const words = loadWords(project);
 const timeline = loadTimeline(project, words);
 for (const w of timeline.warnings) console.warn(`⚠ ${w}`);
-const propsFile = writePropsFile(project, timeline, words);
+const propsFile = writePropsFile(project, timeline);
 const output = path.join(OUT_DIR, `${project.name}${draft ? "-draft" : ""}.mp4`);
 
 const args = [

@@ -24,10 +24,10 @@ const defaultProps: VideoProps = {
     scenes: [
       { id: "empty", from: 0, durationInFrames: 90, words: [], narrationMs: { start: 0, end: 0 }, matchRatio: 1 },
     ],
+    captions: [],
     durationInFrames: 90,
     warnings: [],
   },
-  words: [],
 };
 
 export const RemotionRoot: React.FC = () => (

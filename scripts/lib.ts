@@ -106,10 +106,10 @@ export const loadTimeline = (project: LoadedProject, words: Word[]): Timeline =>
 };
 
 // Props go through a file: inline JSON loses its quotes on the Windows command line.
-export const writePropsFile = (project: LoadedProject, timeline: Timeline, words: Word[]): string => {
+export const writePropsFile = (project: LoadedProject, timeline: Timeline): string => {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const file = path.join(OUT_DIR, `${project.name}.props.json`);
-  const props = { project: project.name, spec: project.spec, timeline, words };
+  const props = { project: project.name, spec: project.spec, timeline };
   fs.writeFileSync(file, JSON.stringify(props));
   return file;
 };

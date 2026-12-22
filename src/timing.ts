@@ -22,13 +22,15 @@ export type TimedScene = {
   id: string;
   from: number; // first frame
   durationInFrames: number;
-  words: SceneWord[]; // spoken words inside this scene, for cues (bullets etc.)
+  words: SceneWord[]; // this scene's script words with spoken times, for cues (bullets etc.)
   narrationMs: { start: number; end: number }; // first word start -> last word end
   matchRatio: number;
 };
 
 export type Timeline = {
   scenes: TimedScene[];
+  // Caption words: the script's narration text, timed from the recording (ADR 10).
+  captions: Word[];
   durationInFrames: number;
   warnings: string[];
 };
@@ -82,10 +84,14 @@ export const buildTimeline = (spec: ScenesFile, words: Word[]): Timeline => {
   const fps = spec.fps;
   const toFrame = (ms: number) => Math.round((ms / 1000) * fps);
 
-  // Script tokens, each tagged with its scene.
-  const script: { token: string; scene: number }[] = [];
+  // Script words as displayed ("trade-offs,") and their normalised tokens ("trade", "offs").
+  const display: { text: string; scene: number }[] = [];
+  const script: { token: string; scene: number; display: number }[] = [];
   spec.scenes.forEach((scene, s) => {
-    for (const token of tokenize(scene.narration)) script.push({ token, scene: s });
+    for (const text of scene.narration.split(/\s+/).filter(Boolean)) {
+      display.push({ text, scene: s });
+      for (const token of tokenize(text)) script.push({ token, scene: s, display: display.length - 1 });
+    }
   });
 
   // Heard tokens, each pointing back at its Whisper word.
@@ -160,6 +166,8 @@ export const buildTimeline = (spec: ScenesFile, words: Word[]): Timeline => {
   );
   const endMs = lastEnd + TAIL_MS;
 
+  const captions = timeScriptWords(display, script, heard, steps, words);
+
   const warnings: string[] = [];
   const scenes: TimedScene[] = spec.scenes.map((scene, s) => {
     const from = toFrame(startsMs[s]);
@@ -172,8 +180,8 @@ export const buildTimeline = (spec: ScenesFile, words: Word[]): Timeline => {
         `scene "${scene.id}" is ${(padding / 1000).toFixed(2)}s longer than its narration (limit ${MAX_PADDING_MS / 1000}s). Long pause in the recording?`,
       );
     }
-    const sceneWords = words
-      .filter((w) => w.startMs >= startsMs[s] && toFrame(w.startMs) < to)
+    const sceneWords = captions
+      .filter((_, x) => display[x].scene === s)
       .map((w) => ({
         text: w.text,
         fromFrame: toFrame(w.startMs) - from,
@@ -189,5 +197,69 @@ export const buildTimeline = (spec: ScenesFile, words: Word[]): Timeline => {
     };
   });
 
-  return { scenes, durationInFrames: toFrame(endMs), warnings };
+  return { scenes, captions, durationInFrames: toFrame(endMs), warnings };
+};
+
+// Times each script word from the recording. A matched word takes its heard word's time.
+// Unmatched script words between two matched ones take the times of the unmatched heard
+// words in the same gap (so "Queues" gets the time of a misheard "Cues"), or are spread
+// evenly across the gap when nothing was heard there.
+const timeScriptWords = (
+  display: { text: string; scene: number }[],
+  script: { display: number }[],
+  heard: { word: number }[],
+  steps: Step[],
+  words: Word[],
+): Word[] => {
+  const anchor: (number | null)[] = display.map(() => null); // display word -> heard word index
+  for (const { i, j } of steps) {
+    const d = script[i].display;
+    if (anchor[d] === null) anchor[d] = heard[j].word;
+  }
+  const startOf = (k: number) => (k < 0 ? 0 : k >= words.length ? words[words.length - 1].endMs : words[k].startMs);
+  const starts: number[] = [];
+  let d = 0;
+  let prevHeard = -1;
+  while (d < display.length) {
+    if (anchor[d] !== null) {
+      starts[d] = words[anchor[d]!].startMs;
+      prevHeard = anchor[d]!;
+      d++;
+      continue;
+    }
+    // Gap of unmatched script words [d, e) between heard words prevHeard and nextHeard.
+    let e = d;
+    while (e < display.length && anchor[e] === null) e++;
+    const nextHeard = e < display.length ? anchor[e]! : words.length;
+    const gapHeard = Math.max(0, nextHeard - prevHeard - 1);
+    const k = e - d;
+    for (let t = 0; t < k; t++) {
+      if (gapHeard > 0) {
+        starts[d + t] = words[prevHeard + 1 + Math.floor((t * gapHeard) / k)].startMs;
+      } else {
+        const a = prevHeard < 0 ? 0 : words[prevHeard].endMs;
+        const b = startOf(nextHeard);
+        starts[d + t] = a + ((b - a) * (t + 1)) / (k + 1);
+      }
+    }
+    d = e;
+  }
+  // Several script words on one heard word ("200" -> "two hundred"): share its duration.
+  for (let x = 0; x < starts.length; ) {
+    let y = x + 1;
+    while (y < starts.length && starts[y] === starts[x]) y++;
+    if (y - x > 1) {
+      const chars = display.slice(x, y).reduce((n, w) => n + w.text.length, 0);
+      const span = Math.min(y < starts.length ? starts[y] - starts[x] : Infinity, 150 + 70 * chars);
+      for (let z = x + 1; z < y; z++) starts[z] = starts[x] + (span * (z - x)) / (y - x);
+    }
+    x = y;
+  }
+  // Keep starts increasing, then end = next start, capped by an estimate of the word's length.
+  for (let x = 1; x < starts.length; x++) starts[x] = Math.max(starts[x], starts[x - 1] + 1);
+  return display.map((w, x) => {
+    const next = x + 1 < starts.length ? starts[x + 1] : Infinity;
+    const end = Math.min(next, starts[x] + 150 + 70 * w.text.length);
+    return { text: w.text, startMs: starts[x], endMs: Math.max(starts[x] + 1, end) };
+  });
 };

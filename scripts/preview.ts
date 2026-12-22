@@ -5,5 +5,5 @@ import { loadProject, loadTimeline, loadWords, projectNameFromArgs, runRemotion,
 
 const project = loadProject(projectNameFromArgs());
 const words = loadWords(project);
-const propsFile = writePropsFile(project, loadTimeline(project, words), words);
+const propsFile = writePropsFile(project, loadTimeline(project, words));
 runRemotion(["studio", "src/index.ts", `--props=${propsFile}`]);
