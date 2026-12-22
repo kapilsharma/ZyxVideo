@@ -64,6 +64,7 @@ Each scene has an `id`, a `type` and the `narration` spoken during it. **There a
 | `code` | `language` (ts, tsx, js, jsx, python, php, java, go, sql, json, bash, text), `code` | `heading`, `highlightLines` (1-based) |
 | `image` | `src` (.png/.jpg/.webp/.svg in the project folder) | `heading` |
 | `chart` | `kind` (`bar` or `line`), `data[]` of `{label, value}` | `heading`, `unit` |
+| `chart3d` | `categories[]` (2–12), `series[]` of `{name, values[]}` (1–4 rows) | `heading`, `unit`, `camera` (`fixed` or `swing`) |
 | `flow` | `nodes[]` of `{id, label}` (2–8) | `heading`, `edges[]` of `{from, to, label, bend}`, node `sublabel`, `kind` (service, queue, database, client, external), `col`/`row`, `packets`, `highlights[]` of `{path, cue}` |
 
 | `table` | `columns[]` (2–4), `rows[][]` (1–7, one cell per column) | `heading`, `highlightColumn` (0-based) |
@@ -110,6 +111,7 @@ The contract is `src/schema.ts` (Zod). Adding a scene type takes a schema entry,
 | 19 | Curved arrows and path highlighting in flow diagrams |
 | 20 | Faster iteration: live preview and per-scene drafts |
 | 21 | Render-level visual checks |
+| 22 | Drawn 3D bar charts (phase 3) |
 
 ## What works
 
@@ -122,14 +124,14 @@ Verified on 2026-12-22 on the target machine (Windows 11, 4 cores, 16 GB RAM) wi
 - Scene timing follows the speech: after each pause, the first word lands within ~0.1 s of the real speech onset (checked against ffmpeg silence detection). Every scene is within narration + 1 s.
 - Captions highlight the word being spoken (5/5 frames spot-checked) and show the script's spelling, not Whisper's mishearings. Lines are balanced, at most 42 characters, break at sentence ends, pauses and commas, and never leave a single word alone.
 - Bullets appear as each item is spoken.
-- Eight scene types: title, bullets, code (syntax highlighting, highlighted lines), image (own PNG/SVG), chart (bar and line), an animated flow diagram (boxes on cue, self-drawing arrows, moving packets), a comparison table (rows on cue, ✓/✗ marks, highlighted column), and a two-column split (two panels, items on cue).
+- Nine scene types: title, bullets, code (syntax highlighting, highlighted lines), image (own PNG/SVG), chart (bar and line), an animated flow diagram (boxes on cue, self-drawing arrows, moving packets), a comparison table (rows on cue, ✓/✗ marks, highlighted column), a two-column split (two panels, items on cue), and a drawn 3D bar chart (rows grow as they are named, optional camera swing).
 - Clear errors: schema problems and narration that is not in the recording name the scene and field; a re-recorded voice with an old `words.json` is refused.
 - Runs under Windows App Control: whisper.cpp, Chrome Headless Shell and ffmpeg all work, with no global installs beyond Node.
 
 ## What is fragile
 
 - **Visual checks use this machine's fonts and Chrome:** `npm run test:visual` references must be regenerated (`-- --update`) on another OS or after a Remotion upgrade.
-- **Unit tests cover the timing logic** (172 unit tests: alignment, scene boundaries, caption timing and line splitting, Whisper clean-up, bullet cues, silence trimming, transitions, flow diagrams, tables, split panels, scene layout, per-scene ranges). Scene components are covered by `npm run test:visual` (11 reference frames, ADR 21).
+- **Unit tests cover the timing logic** (204 unit tests: alignment, scene boundaries, caption timing and line splitting, Whisper clean-up, bullet cues, silence trimming, transitions, flow diagrams, tables, split panels, scene layout, per-scene ranges, 3D charts, PNG comparison). Scene components are covered by `npm run test:visual` (12 reference frames, ADR 21).
 - **whisper.cpp is pinned to 1.9.2** and needs a folder workaround (`Release/` → `build/bin/`). Later releases do not ship the Windows zip the installer expects (ADR 7).
 - **DTW timing depends on `--no-flash-attn`.** Without it, word times can be off by 1.5 s. The transcribe script warns if DTW is missing.
 - **Narration must match the recording:** at least 50% of each scene's words. Ad-libs are not shown in captions (ADR 10).
