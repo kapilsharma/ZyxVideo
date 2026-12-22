@@ -22,6 +22,6 @@ Flow extras (ADR 19): curved arrows (auto for two-way pairs, or "bend") and path
 Faster iteration (ADR 20): `npm run preview` reloads itself on project changes (keeps the last good preview on errors); `--scene <id>` renders one scene (s3: 21 s vs ~100 s full draft). docs/cost.md documents 10-minute costs.
 Tests: `npm test`: 172 unit tests (timing, caption timing, caption lines, cleanWords, cues, trim, transitions), mutation-checked.
 Broken or fragile: see README "What is fragile" (tests cover timing logic only, not rendering; whisper.cpp pinned 1.9.2 + folder workaround; DTW needs --no-flash-attn; regex highlighter; Windows fonts; blank frame 0 on titles).
-Next step: Go/no-go review by Kapil (handover section 12). If continuing: music bed with ducking (README "What to build next").
+Next step: Go/no-go review by Kapil (handover section 12). If continuing: optional bigger Whisper model, render-level checks, or filler removal (README "What to build next"). Background music is parked (no music; copyright risk).
 Render times: 1080p 76.5 s real-voice demo: 145 s. 720p draft 76.5 s: 100-109 s. 1080p 84 s TTS demo: 295 s. 720p draft 84 s TTS: 172-238 s. Transcribe 76 s real voice: 33 s.
 Decisions needing Kapil: go/no-go.

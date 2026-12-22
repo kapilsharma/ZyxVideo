@@ -140,10 +140,11 @@ Verified on 2026-12-22 on the target machine (Windows 11, 4 cores, 16 GB RAM) wi
 
 In priority order:
 
-1. **Music bed with ducking under the voice (F8).**
-2. **An optional bigger Whisper model** (`small.en`) for noisy recordings, behind a flag.
-3. **Render-level checks:** a test that renders a few stills of a fixture project and compares them with reference images.
-4. **Filler-word removal ("um", "uh"):** needs a transcription setting or model that keeps fillers, since `base.en` usually drops them.
+1. **An optional bigger Whisper model** (`small.en`) for noisy recordings, behind a flag.
+2. **Render-level checks:** a test that renders a few stills of a fixture project and compares them with reference images.
+3. **Filler-word removal ("um", "uh"):** needs a transcription setting or model that keeps fillers, since `base.en` usually drops them.
+
+Parked: background music with ducking (F8). There is no music to use, and any track would need a licence that rules out copyright claims. The design is simple if it is ever wanted: duck the music under speech using the word times in `words.json`.
 
 ## License
 
