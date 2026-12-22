@@ -2,7 +2,7 @@
 
 Turns `projects/<name>/scenes.json` plus a voice recording into `out/<name>.mp4` (1080p, 30 fps, H.264) with word-synced burned-in captions. It uses [Remotion](https://www.remotion.dev/) (React + TypeScript) and a local [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Everything runs locally, with no API keys.
 
-> Phase 1 (work in progress). See `docs/STATUS.md` for the current state and `docs/adr/` for design decisions.
+> Phase 1 is complete: a one-day experiment built with Claude Code. See [What works](#what-works), [What is fragile](#what-is-fragile) and [What to build next](#what-to-build-next). Current state: `docs/STATUS.md`. Design decisions: `docs/adr/`.
 
 ## Install
 
@@ -60,11 +60,64 @@ Each scene has an `id`, a `type` and the `narration` spoken during it. **There a
 
 ## Architecture
 
-1. `npm run captions`: whisper.cpp (DTW word timing) turns the voice into `words.json`.
-2. `src/timing.ts` aligns the narration with those words to get scene start and end frames and a time for every script word. `scripts/*` pass the scenes and timeline to Remotion through a props file.
-3. Remotion renders `src/Video.tsx`: one `<Sequence>` per scene (`src/scenes/*`), plus `src/captions/Captions.tsx` and the voice track.
+- **Transcribe:** `npm run captions` runs a local whisper.cpp with DTW word timing and writes the voice's words with timestamps to `words.json`.
+- **Time:** `src/timing.ts` aligns all narration text against the heard words in one pass (edit distance), which gives every scene's start and end frame and a time for every script word.
+- **Render:** Remotion renders `src/Video.tsx` (one `<Sequence>` per scene in `src/scenes/*`, word-highlighted captions, the voice track) from a props file written by `scripts/*`.
 
-The contract is `src/schema.ts` (Zod). Decisions are in `docs/adr/`.
+The contract is `src/schema.ts` (Zod). Adding a scene type takes a schema entry, a component in `src/scenes/`, a `case` in `src/scenes/index.tsx` (TypeScript enforces it) and a demo sample.
+
+### Decisions (docs/adr)
+| # | Decision |
+|---|----------|
+| 1 | Render with Remotion |
+| 2 | scenes.json validated by a Zod schema |
+| 3 | Timing comes from Whisper word timestamps |
+| 4 | Own voice first, local TTS optional |
+| 5 | Claude Code orchestrates through CLAUDE.md and npm scripts |
+| 6 | No third-party footage |
+| 7 | whisper.cpp 1.9.2 via @remotion/install-whisper-cpp |
+| 8 | Scene timing by aligning narration to DTW word times |
+| 9 | Code, image and chart scenes with no new dependencies |
+| 10 | Captions show the script text, timed by the recording |
+| 11 | Tooling and render conventions for Windows |
+| 12 | Recordings stay local; Windows TTS for test voices only |
+
+## What works
+
+Verified on 2026-12-22 on the target machine (Windows 11, 4 cores, 16 GB RAM) with a real 76 s recording:
+
+- One command per stage, no hand-typed durations: `captions` → `validate` → `render:draft` / `render`.
+- `out/demo.mp4`: H.264 1920x1080 at 30 fps with AAC audio (checked with ffprobe). Full 1080p render: 145 s for the 76.5 s demo (6.5 MB); 720p draft: ~100 s; transcription: ~33 s.
+- Scene timing follows the speech: after each pause, the first word lands within ~0.1 s of the real speech onset (checked against ffmpeg silence detection). Every scene is within narration + 1 s.
+- Captions highlight the word being spoken (5/5 frames spot-checked) and show the script's spelling, not Whisper's mishearings.
+- Bullets appear as each item is spoken.
+- Five scene types: title, bullets, code (syntax highlighting, highlighted lines), image (own PNG/SVG), chart (bar and line).
+- Clear errors: schema problems and narration that is not in the recording name the scene and field; a re-recorded voice with an old `words.json` is refused.
+- Runs under Windows App Control: whisper.cpp, Chrome Headless Shell and ffmpeg all work, with no global installs beyond Node.
+
+## What is fragile
+
+- **No automated tests.** Alignment and timing were verified by frame checks and silence detection, not by a test suite.
+- **whisper.cpp is pinned to 1.9.2** and needs a folder workaround (`Release/` → `build/bin/`). Later releases do not ship the Windows zip the installer expects (ADR 7).
+- **DTW timing depends on `--no-flash-attn`.** Without it, word times can be off by 1.5 s. The transcribe script warns if DTW is missing.
+- **Narration must match the recording:** at least 50% of each scene's words. Ad-libs are not shown in captions (ADR 10).
+- **The syntax highlighter is regex-based:** multi-line strings and block comments are not handled.
+- **Fonts are Windows fonts** (Segoe UI, Cascadia Code). Rendering on macOS or Linux falls back to other fonts.
+- **Small polish gaps:** a caption line can hold a single word after a long pause, frame 0 of a title scene is blank (fade-in), and `preview` must be restarted after editing scenes.json.
+- **Low free RAM:** renders use concurrency 2; do not render and transcribe at the same time.
+
+## What to build next
+
+In priority order:
+
+1. **Tests for `src/timing.ts` and `scripts/transcribe.ts` `cleanWords`**, with recorded word fixtures (misheard words, numbers, pauses), so changes to alignment cannot silently break timing.
+2. **Silence and filler trimming (F6):** cut long pauses and "um"s from the voice with ffmpeg and shift `words.json` to match. Real recordings have pauses that make scenes drag.
+3. **Caption polish:** a maximum number of characters per line, no single-word lines, and an option for position and size.
+4. **Simple transitions between scenes (F7):** fade or slide, using `@remotion/transitions`.
+5. **Scene types for system design:** an animated flow diagram (boxes and arrows appearing on cue), a comparison table, and a two-column layout.
+6. **Faster iteration:** `preview` that reloads when scenes.json changes, and a per-scene draft render.
+7. **Music bed with ducking under the voice (F8).**
+8. **An optional bigger Whisper model** (`small.en`) for noisy recordings, behind a flag.
 
 ## License
 
