@@ -47,6 +47,8 @@ npm run captions -- demo
 }
 ```
 
+Optional: `"trimSilence": { "maxPauseMs": 500 }` shortens every pause in the recording to at most 500 ms in the video. The recording itself is not changed; a trimmed copy is written at render time. Add `"thresholdDb": -30` for a noisy room.
+
 Each scene has an `id`, a `type` and the `narration` spoken during it. **There are no durations.** Each scene starts and ends where its narration is heard in the recording. Narration must match what is said; small slips are fine. Captions show the narration text, timed to the recording, so Whisper's mishearings never reach the screen.
 
 | Type | Required | Optional |
@@ -82,6 +84,7 @@ The contract is `src/schema.ts` (Zod). Adding a scene type takes a schema entry,
 | 10 | Captions show the script text, timed by the recording |
 | 11 | Tooling and render conventions for Windows |
 | 12 | Recordings stay local; Windows TTS for test voices only |
+| 13 | Silence trimming by measured silence, applied at render time |
 
 ## What works
 
@@ -89,6 +92,7 @@ Verified on 2026-12-22 on the target machine (Windows 11, 4 cores, 16 GB RAM) wi
 
 - One command per stage, no hand-typed durations: `captions` → `validate` → `render:draft` / `render`.
 - `out/demo.mp4`: H.264 1920x1080 at 30 fps with AAC audio (checked with ffprobe). Full 1080p render: 145 s for the 76.5 s demo (6.5 MB); 720p draft: ~100 s; transcription: ~33 s.
+- Silence trimming (optional): long pauses are shortened to a set maximum, and captions stay in sync. A slow-paced 90 s recording became 74.8 s, with 16.4 s of pauses removed.
 - Scene timing follows the speech: after each pause, the first word lands within ~0.1 s of the real speech onset (checked against ffmpeg silence detection). Every scene is within narration + 1 s.
 - Captions highlight the word being spoken (5/5 frames spot-checked) and show the script's spelling, not Whisper's mishearings.
 - Bullets appear as each item is spoken.
@@ -98,11 +102,12 @@ Verified on 2026-12-22 on the target machine (Windows 11, 4 cores, 16 GB RAM) wi
 
 ## What is fragile
 
-- **Tests cover the timing logic only** (48 unit tests: alignment, scene boundaries, caption timing, Whisper clean-up, bullet cues). Scene components and rendering are checked by looking at frames, not by tests.
+- **Tests cover the timing logic only** (67 unit tests: alignment, scene boundaries, caption timing, Whisper clean-up, bullet cues, silence trimming). Scene components and rendering are checked by looking at frames, not by tests.
 - **whisper.cpp is pinned to 1.9.2** and needs a folder workaround (`Release/` → `build/bin/`). Later releases do not ship the Windows zip the installer expects (ADR 7).
 - **DTW timing depends on `--no-flash-attn`.** Without it, word times can be off by 1.5 s. The transcribe script warns if DTW is missing.
 - **Narration must match the recording:** at least 50% of each scene's words. Ad-libs are not shown in captions (ADR 10).
 - **The syntax highlighter is regex-based:** multi-line strings and block comments are not handled.
+- **Silence trimming depends on the noise threshold:** in a noisy room, set `thresholdDb` higher or pauses will not be detected. Cuts are hard edits (no crossfade).
 - **Fonts are Windows fonts** (Segoe UI, Cascadia Code). Rendering on macOS or Linux falls back to other fonts.
 - **Small polish gaps:** a caption line can hold a single word after a long pause, frame 0 of a title scene is blank (fade-in), and `preview` must be restarted after editing scenes.json.
 - **Low free RAM:** renders use concurrency 2; do not render and transcribe at the same time.
@@ -111,14 +116,14 @@ Verified on 2026-12-22 on the target machine (Windows 11, 4 cores, 16 GB RAM) wi
 
 In priority order:
 
-1. **Silence and filler trimming (F6):** cut long pauses and "um"s from the voice with ffmpeg and shift `words.json` to match. Real recordings have pauses that make scenes drag.
-2. **Caption polish:** a maximum number of characters per line, no single-word lines, and an option for position and size.
-3. **Simple transitions between scenes (F7):** fade or slide, using `@remotion/transitions`.
-4. **Scene types for system design:** an animated flow diagram (boxes and arrows appearing on cue), a comparison table, and a two-column layout.
-5. **Faster iteration:** `preview` that reloads when scenes.json changes, and a per-scene draft render.
-6. **Music bed with ducking under the voice (F8).**
-7. **An optional bigger Whisper model** (`small.en`) for noisy recordings, behind a flag.
-8. **Render-level checks:** a test that renders a few stills of a fixture project and compares them with reference images.
+1. **Caption polish:** a maximum number of characters per line, no single-word lines, and an option for position and size.
+2. **Simple transitions between scenes (F7):** fade or slide, using `@remotion/transitions`.
+3. **Scene types for system design:** an animated flow diagram (boxes and arrows appearing on cue), a comparison table, and a two-column layout.
+4. **Faster iteration:** `preview` that reloads when scenes.json changes, and a per-scene draft render.
+5. **Music bed with ducking under the voice (F8).**
+6. **An optional bigger Whisper model** (`small.en`) for noisy recordings, behind a flag.
+7. **Render-level checks:** a test that renders a few stills of a fixture project and compares them with reference images.
+8. **Filler-word removal ("um", "uh"):** needs a transcription setting or model that keeps fillers, since `base.en` usually drops them.
 
 ## License
 

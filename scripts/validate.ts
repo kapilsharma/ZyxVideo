@@ -2,10 +2,10 @@
 // Checks scenes.json against src/schema.ts, that words.json matches the current recording,
 // and that every scene's narration is found in it. Prints the derived timeline.
 import { MAX_PADDING_MS } from "../src/timing";
-import { loadProject, loadTimeline, loadWords, projectNameFromArgs } from "./lib";
+import { loadProject, prepareProject, projectNameFromArgs } from "./lib";
 
 const project = loadProject(projectNameFromArgs());
-const timeline = loadTimeline(project, loadWords(project));
+const { timeline, trim } = prepareProject(project, { writeAudio: false });
 const fps = project.spec.fps;
 const s = (frames: number) => (frames / fps).toFixed(2);
 
@@ -20,6 +20,12 @@ timeline.scenes.forEach((t, i) => {
   );
 });
 console.log(`  total ${s(timeline.durationInFrames)}s at ${fps} fps`);
+if (trim) {
+  console.log(
+    `  silence trimming: ${(trim.originalMs / 1000).toFixed(2)}s recording, ${trim.cuts.length} pauses shortened, ` +
+      `${(trim.removedMs / 1000).toFixed(2)}s removed (max pause ${project.spec.trimSilence!.maxPauseMs} ms)`,
+  );
+}
 for (const w of timeline.warnings) console.warn(`  ⚠ ${w}`);
 if (timeline.warnings.length) {
   console.warn(`  (Warnings do not block rendering. Limit is narration + ${MAX_PADDING_MS / 1000}s per scene.)`);

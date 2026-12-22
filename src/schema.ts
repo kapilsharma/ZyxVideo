@@ -73,6 +73,15 @@ export const scenesFileSchema = z
     title: z.string().min(1),
     fps: z.literal(30).default(30),
     voice: z.string().min(1).default("voice.mp3"),
+    // Optional: shorten long pauses in the recording (ADR 13). The recording itself is not changed.
+    trimSilence: z
+      .object({
+        // Pauses longer than this are shortened to it.
+        maxPauseMs: z.number().int().min(150).max(5000).default(500),
+        // Audio quieter than this counts as silence. Raise it (e.g. -30) for a noisy room.
+        thresholdDb: z.number().min(-80).max(-10).default(-35),
+      })
+      .optional(),
     scenes: z.array(sceneSchema).min(1, "add at least one scene"),
   })
   .superRefine((file, ctx) => {

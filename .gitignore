@@ -21,3 +21,6 @@ Thumbs.db
 # Voice recordings are personal and stay local; words.json is generated from them.
 projects/*/voice.*
 projects/*/words.json
+
+# Trimmed copies of recordings (silence trimming, ADR 13).
+projects/*/*.trimmed.*

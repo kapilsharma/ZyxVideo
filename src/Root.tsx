@@ -28,6 +28,7 @@ const defaultProps: VideoProps = {
     durationInFrames: 90,
     warnings: [],
   },
+  audio: "voice.mp3",
 };
 
 export const RemotionRoot: React.FC = () => (

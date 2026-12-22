@@ -7,8 +7,7 @@ import {
   ROOT,
   hasFlag,
   loadProject,
-  loadTimeline,
-  loadWords,
+  prepareProject,
   projectNameFromArgs,
   run,
   runRemotion,
@@ -17,10 +16,12 @@ import {
 
 const draft = hasFlag("--draft");
 const project = loadProject(projectNameFromArgs());
-const words = loadWords(project);
-const timeline = loadTimeline(project, words);
-for (const w of timeline.warnings) console.warn(`⚠ ${w}`);
-const propsFile = writePropsFile(project, timeline);
+const prepared = prepareProject(project, { writeAudio: true });
+for (const w of prepared.timeline.warnings) console.warn(`⚠ ${w}`);
+if (prepared.trim) {
+  console.log(`Trimmed ${(prepared.trim.removedMs / 1000).toFixed(1)}s of silence (${prepared.trim.cuts.length} cuts) -> ${prepared.audio}`);
+}
+const propsFile = writePropsFile(project, prepared);
 const output = path.join(OUT_DIR, `${project.name}${draft ? "-draft" : ""}.mp4`);
 
 const args = [

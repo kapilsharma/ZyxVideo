@@ -12,8 +12,9 @@ Working (real voice, 76.5 s):
   npm run render -- demo          -> out/demo.mp4 (ffprobe: h264 1920x1080 @ 30/1, AAC 48 kHz stereo, 76.50 s, 6.5 MB)
 Acceptance checks: all 5 pass (validate; 1080p/30 fps/audio by ffprobe; 5/5 caption spot checks; every scene <= narration + 1 s; render time recorded).
 Correction loop: 1 round (captions from script text, ADR 10). Kapil: "looks fine".
-Tests: `npm test`: 48 unit tests (timing, caption timing, cleanWords, cues), mutation-checked.
+Silence trimming (F6, ADR 13): on for the demo (`"trimSilence": {"maxPauseMs": 500}`): 6 cuts, 1.6 s removed, video 74.94 s, longest pause 547 ms, caption sync unchanged. On a slow TTS recording: 90.0 s -> 74.8 s, padding warnings 7 -> 0.
+Tests: `npm test`: 67 unit tests (timing, caption timing, cleanWords, cues, trim), mutation-checked.
 Broken or fragile: see README "What is fragile" (tests cover timing logic only, not rendering; whisper.cpp pinned 1.9.2 + folder workaround; DTW needs --no-flash-attn; regex highlighter; Windows fonts; single-word caption lines; blank frame 0 on titles; preview needs a restart).
-Next step: Go/no-go review by Kapil (handover section 12). If continuing: silence trimming (README "What to build next").
+Next step: Go/no-go review by Kapil (handover section 12). If continuing: caption polish, then transitions (README "What to build next").
 Render times: 1080p 76.5 s real-voice demo: 145 s. 720p draft 76.5 s: 100-109 s. 1080p 84 s TTS demo: 295 s. 720p draft 84 s TTS: 172-238 s. Transcribe 76 s real voice: 33 s.
 Decisions needing Kapil: go/no-go.

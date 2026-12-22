@@ -2,6 +2,7 @@
   "title": "What is a message queue?",
   "fps": 30,
   "voice": "voice.mp3",
+  "trimSilence": { "maxPauseMs": 500 },
   "scenes": [
     {
       "id": "s1",

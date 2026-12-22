@@ -13,9 +13,11 @@ export type VideoProps = {
   spec: ScenesFile;
   // Scene timing and caption words derived from words.json by src/timing.ts (computed in the Node scripts).
   timeline: Timeline;
+  // Audio file inside the project folder: the recording, or its trimmed copy (ADR 13).
+  audio: string;
 };
 
-export const Video: React.FC<VideoProps> = ({ project, spec, timeline }) => (
+export const Video: React.FC<VideoProps> = ({ project, spec, timeline, audio }) => (
   <AbsoluteFill style={{ background: theme.background, fontFamily: theme.fontFamily }}>
     {/* Scenes use the area above the caption band. */}
     <AbsoluteFill style={{ bottom: theme.captionBand }}>
@@ -26,6 +28,6 @@ export const Video: React.FC<VideoProps> = ({ project, spec, timeline }) => (
       ))}
     </AbsoluteFill>
     <Captions words={timeline.captions} />
-    <Audio src={staticFile(`${project}/${spec.voice}`)} />
+    <Audio src={staticFile(`${project}/${audio}`)} />
   </AbsoluteFill>
 );

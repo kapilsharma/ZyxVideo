@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { scenesFileSchema, type ScenesFile } from "../src/schema";
 import { buildTimeline, TimingError, type Timeline } from "../src/timing";
+import { applyCuts, computeCuts, keptSegments, parseSilences, totalCut, type Interval } from "../src/trim";
 import type { Word, WordsFile } from "../src/words";
 
 export const ROOT = path.resolve(import.meta.dirname, "..");
@@ -105,11 +106,69 @@ export const loadTimeline = (project: LoadedProject, words: Word[]): Timeline =>
   }
 };
 
+export type TrimInfo = { cuts: Interval[]; removedMs: number; originalMs: number };
+
+export const audioDurationMs = (file: string): number =>
+  Math.round(Number(run(FFPROBE, ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]).trim()) * 1000);
+
+// ffmpeg silencedetect on the recording (silences of 200 ms or more).
+export const detectSilences = (file: string, thresholdDb: number, durationMs: number): Interval[] => {
+  const res = spawnSync(
+    FFMPEG,
+    ["-hide_banner", "-nostats", "-i", file, "-af", `silencedetect=noise=${thresholdDb}dB:d=0.2`, "-f", "null", "-"],
+    { cwd: ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
+  );
+  if (res.status !== 0) fail(`ffmpeg silencedetect failed:\n${res.stderr}`);
+  return parseSilences(res.stderr, durationMs);
+};
+
+// Writes the trimmed recording next to the original as <voice>.trimmed.wav (gitignored).
+const writeTrimmedAudio = (project: LoadedProject, cuts: Interval[], durationMs: number): string => {
+  const segments = keptSegments(cuts, durationMs);
+  const parts = segments.map(
+    (seg, i) => `[0:a]atrim=start=${seg.startMs / 1000}:end=${seg.endMs / 1000},asetpts=PTS-STARTPTS[a${i}]`,
+  );
+  const filter = `${parts.join(";")};${segments.map((_, i) => `[a${i}]`).join("")}concat=n=${segments.length}:v=0:a=1[out]`;
+  const name = `${path.basename(project.spec.voice, path.extname(project.spec.voice))}.trimmed.wav`;
+  run(FFMPEG, [
+    "-y", "-hide_banner", "-loglevel", "error",
+    "-i", project.voicePath,
+    "-filter_complex", filter, "-map", "[out]",
+    "-c:a", "pcm_s16le",
+    path.join(project.dir, name),
+  ]);
+  return name;
+};
+
+export type Prepared = {
+  timeline: Timeline;
+  audio: string; // file inside the project folder that the video plays
+  trim: TrimInfo | null;
+};
+
+// Everything the renderer needs: words (trimmed if enabled), the timeline, and the audio file.
+// writeAudio=false (validate) computes the trim without writing the trimmed audio.
+export const prepareProject = (project: LoadedProject, opts: { writeAudio: boolean }): Prepared => {
+  let words = loadWords(project);
+  let audio = project.spec.voice;
+  let trim: TrimInfo | null = null;
+  const settings = project.spec.trimSilence;
+  if (settings) {
+    const originalMs = audioDurationMs(project.voicePath);
+    const silences = detectSilences(project.voicePath, settings.thresholdDb, originalMs);
+    const cuts = computeCuts(silences, words, originalMs, { maxPauseMs: settings.maxPauseMs });
+    words = applyCuts(words, cuts);
+    trim = { cuts, removedMs: totalCut(cuts), originalMs };
+    if (opts.writeAudio && cuts.length) audio = writeTrimmedAudio(project, cuts, originalMs);
+  }
+  return { timeline: loadTimeline(project, words), audio, trim };
+};
+
 // Props go through a file: inline JSON loses its quotes on the Windows command line.
-export const writePropsFile = (project: LoadedProject, timeline: Timeline): string => {
+export const writePropsFile = (project: LoadedProject, prepared: Prepared): string => {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const file = path.join(OUT_DIR, `${project.name}.props.json`);
-  const props = { project: project.name, spec: project.spec, timeline };
+  const props = { project: project.name, spec: project.spec, timeline: prepared.timeline, audio: prepared.audio };
   fs.writeFileSync(file, JSON.stringify(props));
   return file;
 };
