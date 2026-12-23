@@ -24,7 +24,7 @@ Last updated: 2026-12-23
 
 ## Waiting on Kapil
 - **Issue #1 (portrait)**: look at `out/demo-portrait-draft.mp4`, then close the issue (or say what to change: safe-area sizes, font sizes). The demo warns for s5 (7 categories) and s6 (59-character code lines).
-- **Review and edit 8 more scripts** (kafka, scaling, caching, cqrs, saga, databases, sessions, auth): `projects/<name>/script.md` + `scenes.json` (narration must stay identical in both). Slide previews: `out/previews/index.html`. Their voice.mp3 is the TTS test voice.
+- **Review 33 generated scripts** (status "Script (to check)" in `projects/README.md`, which lists all videos with category, scenes, words, length and status). Edit `script.md` and keep `scenes.json` narration identical. Slide previews exist for the first 8 (`out/previews/index.html`); the other 25 wait until the portrait-format work in `src/` is committed (build with `node claude/tools/previews.mjs <names>`, ~2.5 min each, sequential).
 - **Record `projects/rate-limiting/voice.mp3`** (script: `projects/rate-limiting/script.md`). It currently holds the Windows TTS test voice; the dry-run draft is `out/rate-limiting-draft.mp4` (84.4 s). After recording: `npm run captions -- rate-limiting`, validate, draft.
 - Push the public repo (3 commits ahead: b9bbdbd, 891603a, 37b00be, plus later docs commits).
 - Create the private GitHub repo for `projects/` and push (commands in localdocs/decisions.md / chat: `gh repo create kapilsharma/ZyxVideo-projects --private --source . --remote origin --push` from `projects/`).
