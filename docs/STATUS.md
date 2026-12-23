@@ -35,4 +35,4 @@ Last updated: 2026-12-23
 Visual references are machine-specific (fonts, Chrome); whisper.cpp pinned at 1.9.2 with a folder workaround; DTW needs `--no-flash-attn`; regex code highlighter; Windows fonts; frame 0 of title scenes is blank (fade-in). Full list: README "What is fragile".
 
 ## Next step
-First real video in progress: rate-limiting (waiting on the recording). Then more real videos (system design series) following `claude/making-a-video.md`. History of how we got here: `localdocs/phases.md` and `docs/adr/`.
+First real video in progress: rate-limiting (waiting on the recording). Then more real videos (system design series) following `claude/making-a-video.md`. Tool work queued: issue #2, VS Code autocomplete for scenes.json, starts once the portrait work (#1) is committed. History of how we got here: `localdocs/phases.md` and `docs/adr/`.
