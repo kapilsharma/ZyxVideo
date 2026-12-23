@@ -17,6 +17,7 @@ Last updated: 2026-12-22
 - Private: `projects/` is its own git repo (first commit ddd376c: demo with recording). Remote not created yet.
 
 ## Waiting on Kapil
+- **Review and edit 8 more scripts** (kafka, scaling, caching, cqrs, saga, databases, sessions, auth): `projects/<name>/script.md` + `scenes.json` (narration must stay identical in both). Slide previews: `out/previews/index.html`. Their voice.mp3 is the TTS test voice.
 - **Record `projects/rate-limiting/voice.mp3`** (script: `projects/rate-limiting/script.md`). It currently holds the Windows TTS test voice; the dry-run draft is `out/rate-limiting-draft.mp4` (84.4 s). After recording: `npm run captions -- rate-limiting`, validate, draft.
 - Push the public repo (3 commits ahead: b9bbdbd, 891603a, 37b00be, plus later docs commits).
 - Create the private GitHub repo for `projects/` and push (commands in localdocs/decisions.md / chat: `gh repo create kapilsharma/ZyxVideo-projects --private --source . --remote origin --push` from `projects/`).
