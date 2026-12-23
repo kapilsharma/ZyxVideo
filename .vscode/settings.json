@@ -1,0 +1,10 @@
+{
+  // Autocomplete, hover help and checks for scenes.json (issue #2). Regenerate the
+  // schema with `npm run schema` after changing src/schema.ts.
+  "json.schemas": [
+    {
+      "fileMatch": ["/projects/*/scenes.json", "/examples/*/scenes.json"],
+      "url": "./schema/scenes.schema.json"
+    }
+  ]
+}

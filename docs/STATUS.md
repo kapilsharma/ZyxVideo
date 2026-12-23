@@ -8,7 +8,8 @@ Last updated: 2026-12-23
 - **Portrait (issue #1, ADR 25)**: `--format portrait` (or `"format": "portrait"`) renders 1080x1920 for Shorts, Reels and LinkedIn from the same project → `out/<name>-portrait.mp4`. Validate warns about scenes too small to read in portrait (long code lines, 3D charts with more than 5 categories).
 - Issues are tracked on GitHub (`gh issue view <n> --json title,body,comments`; the plain form errors).
 - Iteration: `npm run preview` (live reload), `render:draft -- <name> --scene <id>`.
-- Quality: 262 unit tests (`npm test`), 24 visual reference frames (12 checks in landscape and portrait, `npm run test:visual`), pre-commit privacy check (ADR 24).
+- Editing: VS Code autocomplete, hover help, scene snippets and typo squiggles for scenes.json (issue #2, ADR 26; `npm run schema` after changing src/schema.ts).
+- Quality: 270 unit tests (`npm test`), 24 visual reference frames (12 checks in landscape and portrait, `npm run test:visual`), pre-commit privacy check (ADR 24).
 - Demo: `examples/demo` (tracked sample) = `projects/demo` (local, with Kapil's recording): "What is a message queue?", 10 scenes, 74.9 s, every scene type.
 
 ## Voice and publishing
@@ -35,4 +36,4 @@ Last updated: 2026-12-23
 Visual references are machine-specific (fonts, Chrome); whisper.cpp pinned at 1.9.2 with a folder workaround; DTW needs `--no-flash-attn`; regex code highlighter; Windows fonts; frame 0 of title scenes is blank (fade-in). Full list: README "What is fragile".
 
 ## Next step
-First real video in progress: rate-limiting (waiting on the recording). Then more real videos (system design series) following `claude/making-a-video.md`. Tool work queued: issue #2, VS Code autocomplete for scenes.json, starts once the portrait work (#1) is committed. History of how we got here: `localdocs/phases.md` and `docs/adr/`.
+First real video in progress: rate-limiting (waiting on the recording). Then more real videos (system design series) following `claude/making-a-video.md`. History of how we got here: `localdocs/phases.md` and `docs/adr/`.

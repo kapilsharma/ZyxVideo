@@ -1,0 +1,1043 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ZyxVideo scenes.json",
+  "description": "A ZyxVideo project: settings at the top, then the scenes in order. Generated from src/schema.ts by `npm run schema`.",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Video title."
+    },
+    "fps": {
+      "default": 30,
+      "description": "Frames per second (always 30).",
+      "type": "number",
+      "const": 30
+    },
+    "voice": {
+      "default": "voice.mp3",
+      "description": "Recording in the project folder.",
+      "type": "string",
+      "minLength": 1
+    },
+    "format": {
+      "default": "landscape",
+      "description": "landscape (1920x1080) or portrait (1080x1920, Shorts/Reels/LinkedIn). The --format flag overrides it.",
+      "type": "string",
+      "enum": [
+        "landscape",
+        "portrait"
+      ]
+    },
+    "trimSilence": {
+      "description": "Shorten long pauses in the recording (the file itself is not changed).",
+      "type": "object",
+      "properties": {
+        "maxPauseMs": {
+          "default": 500,
+          "description": "Pauses longer than this (ms) are shortened to it.",
+          "type": "integer",
+          "minimum": 150,
+          "maximum": 5000
+        },
+        "thresholdDb": {
+          "default": -35,
+          "description": "Quieter than this counts as silence. Raise it (e.g. -30) in a noisy room.",
+          "type": "number",
+          "minimum": -80,
+          "maximum": -10
+        }
+      },
+      "additionalProperties": false
+    },
+    "transition": {
+      "default": {
+        "type": "none",
+        "durationMs": 400
+      },
+      "description": "How scenes change. Default: hard cut.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "default": "fade",
+          "description": "fade, slide or none.",
+          "type": "string",
+          "enum": [
+            "none",
+            "fade",
+            "slide"
+          ]
+        },
+        "durationMs": {
+          "default": 400,
+          "description": "Length of the transition in ms.",
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 2000
+        }
+      },
+      "additionalProperties": false
+    },
+    "captions": {
+      "default": {
+        "enabled": true,
+        "position": "bottom",
+        "fontSize": 52,
+        "maxChars": 42
+      },
+      "description": "Caption settings. Omit for the defaults.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "default": true,
+          "description": "Show captions.",
+          "type": "boolean"
+        },
+        "position": {
+          "default": "bottom",
+          "description": "Where captions sit.",
+          "type": "string",
+          "enum": [
+            "bottom",
+            "top"
+          ]
+        },
+        "fontSize": {
+          "default": 52,
+          "description": "Caption text size.",
+          "type": "integer",
+          "minimum": 28,
+          "maximum": 96
+        },
+        "maxChars": {
+          "default": 42,
+          "description": "Longest caption line in characters.",
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 80
+        }
+      },
+      "additionalProperties": false
+    },
+    "scenes": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Unique short name for the scene, e.g. \"s3\". Used by --scene."
+              },
+              "narration": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Exactly what you say during this scene. Must match the recording; the scene lasts as long as you take to say it."
+              },
+              "transition": {
+                "description": "How this scene enters, overriding the file-level transition.",
+                "type": "string",
+                "enum": [
+                  "none",
+                  "fade",
+                  "slide"
+                ]
+              },
+              "type": {
+                "type": "string",
+                "const": "title",
+                "description": "Big centred title with an optional subtitle."
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The title."
+              },
+              "subtitle": {
+                "description": "Smaller line under the title.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "narration",
+              "type",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Unique short name for the scene, e.g. \"s3\". Used by --scene."
+              },
+              "narration": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Exactly what you say during this scene. Must match the recording; the scene lasts as long as you take to say it."
+              },
+              "transition": {
+                "description": "How this scene enters, overriding the file-level transition.",
+                "type": "string",
+                "enum": [
+                  "none",
+                  "fade",
+                  "slide"
+                ]
+              },
+              "type": {
+                "type": "string",
+                "const": "bullets",
+                "description": "Heading plus a list; each item appears when one of its words is said."
+              },
+              "heading": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Text at the top of the scene."
+              },
+              "items": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "List items, in the order you mention them."
+              }
+            },
+            "required": [
+              "id",
+              "narration",
+              "type",
+              "heading",
+              "items"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Unique short name for the scene, e.g. \"s3\". Used by --scene."
+              },
+              "narration": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Exactly what you say during this scene. Must match the recording; the scene lasts as long as you take to say it."
+              },
+              "transition": {
+                "description": "How this scene enters, overriding the file-level transition.",
+                "type": "string",
+                "enum": [
+                  "none",
+                  "fade",
+                  "slide"
+                ]
+              },
+              "type": {
+                "type": "string",
+                "const": "code",
+                "description": "A code listing with syntax highlighting."
+              },
+              "heading": {
+                "description": "Text at the top of the scene.",
+                "type": "string"
+              },
+              "language": {
+                "type": "string",
+                "enum": [
+                  "ts",
+                  "tsx",
+                  "js",
+                  "jsx",
+                  "python",
+                  "php",
+                  "java",
+                  "go",
+                  "sql",
+                  "json",
+                  "bash",
+                  "text"
+                ],
+                "description": "Highlighting rules; \"text\" = none."
+              },
+              "code": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The code. Use \\n for new lines. Portrait: keep lines to about 43 characters."
+              },
+              "highlightLines": {
+                "description": "Line numbers to emphasise, counting from 1.",
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            "required": [
+              "id",
+              "narration",
+              "type",
+              "language",
+              "code"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Unique short name for the scene, e.g. \"s3\". Used by --scene."
+              },
+              "narration": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Exactly what you say during this scene. Must match the recording; the scene lasts as long as you take to say it."
+              },
+              "transition": {
+                "description": "How this scene enters, overriding the file-level transition.",
+                "type": "string",
+                "enum": [
+                  "none",
+                  "fade",
+                  "slide"
+                ]
+              },
+              "type": {
+                "type": "string",
+                "const": "image",
+                "description": "A picture from the project folder (exported slide or diagram)."
+              },
+              "heading": {
+                "description": "Text at the top of the scene.",
+                "type": "string"
+              },
+              "src": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\.(png|jpe?g|webp|svg)$",
+                "description": "File in the project folder, e.g. \"diagram.svg\". PNG, JPG, WebP or SVG."
+              }
+            },
+            "required": [
+              "id",
+              "narration",
+              "type",
+              "src"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Unique short name for the scene, e.g. \"s3\". Used by --scene."
+              },
+              "narration": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Exactly what you say during this scene. Must match the recording; the scene lasts as long as you take to say it."
+              },
+              "transition": {
+                "description": "How this scene enters, overriding the file-level transition.",
+                "type": "string",
+                "enum": [
+                  "none",
+                  "fade",
+                  "slide"
+                ]
+              },
+              "type": {
+                "type": "string",
+                "const": "chart",
+                "description": "2D bar or line chart."
+              },
+              "heading": {
+                "description": "Text at the top of the scene.",
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "bar",
+                  "line"
+                ],
+                "description": "Bar chart or line chart (a line needs at least two points)."
+              },
+              "data": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Points in order: { \"label\": \"10:00\", \"value\": 200 }."
+              },
+              "unit": {
+                "description": "Shown after values, e.g. \"/s\" or \"%\".",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "narration",
+              "type",
+              "kind",
+              "data"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Unique short name for the scene, e.g. \"s3\". Used by --scene."
+              },
+              "narration": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Exactly what you say during this scene. Must match the recording; the scene lasts as long as you take to say it."
+              },
+              "transition": {
+                "description": "How this scene enters, overriding the file-level transition.",
+                "type": "string",
+                "enum": [
+                  "none",
+                  "fade",
+                  "slide"
+                ]
+              },
+              "type": {
+                "type": "string",
+                "const": "flow",
+                "description": "Boxes and arrows; each box appears when its label is said."
+              },
+              "heading": {
+                "description": "Text at the top of the scene.",
+                "type": "string"
+              },
+              "nodes": {
+                "minItems": 2,
+                "maxItems": 8,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[\\w-]+$",
+                      "description": "Name used by edges and highlights."
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Text in the box; the box appears when you say it."
+                    },
+                    "sublabel": {
+                      "description": "Small second line in the box.",
+                      "type": "string"
+                    },
+                    "kind": {
+                      "default": "service",
+                      "description": "Box style: service, queue, database, client or external.",
+                      "type": "string",
+                      "enum": [
+                        "service",
+                        "queue",
+                        "database",
+                        "client",
+                        "external"
+                      ]
+                    },
+                    "col": {
+                      "description": "Grid column, from 0. Default: position in the list.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 5
+                    },
+                    "row": {
+                      "description": "Grid row, from 0. Default: 0.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "edges": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "description": "Node id the arrow starts at."
+                    },
+                    "to": {
+                      "type": "string",
+                      "description": "Node id the arrow points to."
+                    },
+                    "label": {
+                      "description": "Text on the arrow.",
+                      "type": "string"
+                    },
+                    "bend": {
+                      "description": "Sideways curve as a share of the length (0 = straight). Arrows both ways curve apart by themselves.",
+                      "type": "number",
+                      "minimum": -0.6,
+                      "maximum": 0.6
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "highlights": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "minItems": 2,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Node ids along existing arrows, in order."
+                    },
+                    "cue": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Words in the narration that light the path."
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "cue"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "packets": {
+                "default": true,
+                "description": "Small dots travel along the arrows.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "narration",
+              "type",
+              "nodes"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Unique short name for the scene, e.g. \"s3\". Used by --scene."
+              },
+              "narration": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Exactly what you say during this scene. Must match the recording; the scene lasts as long as you take to say it."
+              },
+              "transition": {
+                "description": "How this scene enters, overriding the file-level transition.",
+                "type": "string",
+                "enum": [
+                  "none",
+                  "fade",
+                  "slide"
+                ]
+              },
+              "type": {
+                "type": "string",
+                "const": "table",
+                "description": "A comparison table; each row appears when its first cell is said."
+              },
+              "heading": {
+                "description": "Text at the top of the scene.",
+                "type": "string"
+              },
+              "columns": {
+                "minItems": 2,
+                "maxItems": 4,
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Header row (2-4). The first may be \"\" for the row-label column."
+              },
+              "rows": {
+                "minItems": 1,
+                "maxItems": 7,
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "description": "1-7 rows, one cell per column. ✓ and ✗ cells turn green and red."
+              },
+              "highlightColumn": {
+                "description": "Column to emphasise, counting from 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "id",
+              "narration",
+              "type",
+              "columns",
+              "rows"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Unique short name for the scene, e.g. \"s3\". Used by --scene."
+              },
+              "narration": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Exactly what you say during this scene. Must match the recording; the scene lasts as long as you take to say it."
+              },
+              "transition": {
+                "description": "How this scene enters, overriding the file-level transition.",
+                "type": "string",
+                "enum": [
+                  "none",
+                  "fade",
+                  "slide"
+                ]
+              },
+              "type": {
+                "type": "string",
+                "const": "split",
+                "description": "Two panels side by side (stacked in portrait)."
+              },
+              "heading": {
+                "description": "Text at the top of the scene.",
+                "type": "string"
+              },
+              "left": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "description": "Panel title.",
+                    "type": "string"
+                  },
+                  "tone": {
+                    "default": "neutral",
+                    "description": "Colour: neutral (blue), good (green) or bad (red).",
+                    "type": "string",
+                    "enum": [
+                      "neutral",
+                      "good",
+                      "bad"
+                    ]
+                  },
+                  "items": {
+                    "description": "1-6 bullet items. Use either items or image.",
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "image": {
+                    "description": "A picture instead of items.",
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\.(png|jpe?g|webp|svg)$"
+                  }
+                },
+                "description": "Left (portrait: top) panel.",
+                "additionalProperties": false
+              },
+              "right": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "description": "Panel title.",
+                    "type": "string"
+                  },
+                  "tone": {
+                    "default": "neutral",
+                    "description": "Colour: neutral (blue), good (green) or bad (red).",
+                    "type": "string",
+                    "enum": [
+                      "neutral",
+                      "good",
+                      "bad"
+                    ]
+                  },
+                  "items": {
+                    "description": "1-6 bullet items. Use either items or image.",
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "image": {
+                    "description": "A picture instead of items.",
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\.(png|jpe?g|webp|svg)$"
+                  }
+                },
+                "description": "Right (portrait: bottom) panel.",
+                "additionalProperties": false
+              },
+              "divider": {
+                "default": "line",
+                "description": "Between the panels: a thin line or a \"VS\" badge.",
+                "type": "string",
+                "enum": [
+                  "line",
+                  "vs"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "narration",
+              "type",
+              "left",
+              "right"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Unique short name for the scene, e.g. \"s3\". Used by --scene."
+              },
+              "narration": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Exactly what you say during this scene. Must match the recording; the scene lasts as long as you take to say it."
+              },
+              "transition": {
+                "description": "How this scene enters, overriding the file-level transition.",
+                "type": "string",
+                "enum": [
+                  "none",
+                  "fade",
+                  "slide"
+                ]
+              },
+              "type": {
+                "type": "string",
+                "const": "chart3d",
+                "description": "Drawn 3D bar chart; each row appears when its name is said."
+              },
+              "heading": {
+                "description": "Text at the top of the scene.",
+                "type": "string"
+              },
+              "categories": {
+                "minItems": 2,
+                "maxItems": 12,
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Labels along the front (2-12; portrait: up to 5)."
+              },
+              "series": {
+                "minItems": 1,
+                "maxItems": 4,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Row name; the row appears when you say it."
+                    },
+                    "values": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "description": "One value per category, 0 or more."
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "values"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "1-4 rows of bars, front row first."
+              },
+              "unit": {
+                "description": "Shown after values, e.g. \"k\".",
+                "type": "string"
+              },
+              "camera": {
+                "default": "fixed",
+                "description": "\"swing\" slowly moves the viewing angle.",
+                "type": "string",
+                "enum": [
+                  "fixed",
+                  "swing"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "narration",
+              "type",
+              "categories",
+              "series"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "defaultSnippets": [
+          {
+            "label": "title",
+            "description": "Big title + subtitle",
+            "body": {
+              "id": "${1:s1}",
+              "type": "title",
+              "text": "${2:What is Kafka?}",
+              "subtitle": "${3:System design in 90 seconds}",
+              "narration": "${4:What you say}"
+            }
+          },
+          {
+            "label": "bullets",
+            "description": "Heading + items appearing on cue",
+            "body": {
+              "id": "${1:s2}",
+              "type": "bullets",
+              "heading": "${2:Why}",
+              "items": [
+                "${3:First point}",
+                "${4:Second point}"
+              ],
+              "narration": "${5:What you say, mentioning each item}"
+            }
+          },
+          {
+            "label": "code",
+            "description": "Highlighted code listing",
+            "body": {
+              "id": "${1:s3}",
+              "type": "code",
+              "heading": "${2:Example}",
+              "language": "${3:ts}",
+              "code": "${4:await queue.send(order);}",
+              "narration": "${5:What you say}"
+            }
+          },
+          {
+            "label": "image",
+            "description": "Picture from the project folder",
+            "body": {
+              "id": "${1:s4}",
+              "type": "image",
+              "heading": "${2:Overview}",
+              "src": "${3:diagram.svg}",
+              "narration": "${4:What you say}"
+            }
+          },
+          {
+            "label": "chart",
+            "description": "2D bar or line chart",
+            "body": {
+              "id": "${1:s5}",
+              "type": "chart",
+              "heading": "${2:Requests per second}",
+              "kind": "${3:bar}",
+              "unit": "${4:/s}",
+              "data": [
+                {
+                  "label": "${5:10:00}",
+                  "value": 200
+                },
+                {
+                  "label": "${6:10:01}",
+                  "value": 900
+                }
+              ],
+              "narration": "${7:What you say}"
+            }
+          },
+          {
+            "label": "chart3d",
+            "description": "Drawn 3D bar chart",
+            "body": {
+              "id": "${1:s6}",
+              "type": "chart3d",
+              "heading": "${2:Load}",
+              "unit": "${3:k}",
+              "categories": [
+                "${4:Mon}",
+                "${5:Tue}"
+              ],
+              "series": [
+                {
+                  "name": "${6:Reads}",
+                  "values": [
+                    3,
+                    5
+                  ]
+                }
+              ],
+              "narration": "${7:What you say, naming each row}"
+            }
+          },
+          {
+            "label": "flow",
+            "description": "Boxes and arrows",
+            "body": {
+              "id": "${1:s7}",
+              "type": "flow",
+              "heading": "${2:How it flows}",
+              "nodes": [
+                {
+                  "id": "a",
+                  "label": "${3:Producer}"
+                },
+                {
+                  "id": "b",
+                  "label": "${4:Queue}",
+                  "kind": "queue"
+                }
+              ],
+              "edges": [
+                {
+                  "from": "a",
+                  "to": "b",
+                  "label": "${5:send}"
+                }
+              ],
+              "narration": "${6:What you say, naming each box}"
+            }
+          },
+          {
+            "label": "table",
+            "description": "Comparison table",
+            "body": {
+              "id": "${1:s8}",
+              "type": "table",
+              "heading": "${2:Compared}",
+              "columns": [
+                "",
+                "${3:Option A}",
+                "${4:Option B}"
+              ],
+              "rows": [
+                [
+                  "${5:Fast}",
+                  "✗",
+                  "✓"
+                ]
+              ],
+              "narration": "${6:What you say, naming each row}"
+            }
+          },
+          {
+            "label": "split",
+            "description": "Two panels side by side",
+            "body": {
+              "id": "${1:s9}",
+              "type": "split",
+              "heading": "${2:Good vs bad}",
+              "divider": "vs",
+              "left": {
+                "title": "${3:Good}",
+                "tone": "good",
+                "items": [
+                  "${4:Point}"
+                ]
+              },
+              "right": {
+                "title": "${5:Bad}",
+                "tone": "bad",
+                "items": [
+                  "${6:Point}"
+                ]
+              },
+              "narration": "${7:What you say}"
+            }
+          }
+        ]
+      },
+      "description": "The scenes, in order. Type { for a ready-made scene."
+    },
+    "$schema": {
+      "type": "string",
+      "description": "Optional link to this JSON Schema."
+    }
+  },
+  "required": [
+    "title",
+    "scenes"
+  ],
+  "additionalProperties": false
+}

@@ -15,6 +15,7 @@
     "render:draft": "tsx scripts/render.ts --draft",
     "captions": "tsx scripts/transcribe.ts",
     "test-voice": "tsx scripts/test-voice.ts",
+    "schema": "tsx scripts/schema.ts",
     "typecheck": "tsc",
     "test": "tsx --test \"tests/**/*.test.ts\"",
     "test:visual": "tsx scripts/visual.ts",

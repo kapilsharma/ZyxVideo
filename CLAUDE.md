@@ -17,6 +17,7 @@ Owner: Kapil (solution architect; records his own voice in Audacity on this Wind
 - Keep dependencies minimal. Ask before adding any new one.
 - Every scene type needs: a component in src/scenes, a schema entry, a sample in examples/demo (tracked copy of the demo; keep projects/demo in step), and a check in tests/visual/fixture.ts.
 - projects/ is gitignored: Kapil's video projects (scripts, recordings, words.json) never go to the public repo.
+- Every change needs a GitHub issue (create one if missing). Commit messages follow Conventional Commits 1.0.0 with the issue as scope: <type>(#<issue>): <summary>, e.g. feat(#2): autocomplete in VS Code; type is feat, fix, docs, style, refactor, perf, test, build, ci, chore or revert.
 - The repo is public. Commit locally; do not push (Kapil pushes himself). Never bypass the pre-commit privacy check (--no-verify); if it blocks a commit, fix the cause (ADR 24).
 - projects/ is a separate private git repo (Kapil's videos, recordings included). After creating or changing a video project, commit there too (cd projects; git add -A; git commit); Kapil pushes it.
 - Windows 11 is the target machine. Prefer Node scripts over shell scripts. Pass render props via files, not inline JSON.
@@ -37,7 +38,8 @@ Owner: Kapil (solution architect; records his own voice in Audacity on this Wind
 - npm run render:draft -- <name>
 - npm run render:draft -- <name> --scene <id>[,<id>]   (only those scenes; use this to check a fix)
 - add --format portrait to render / render:draft / preview / validate for a 1080x1920 mobile video (out/<name>-portrait*.mp4; ADR 25)
-- npm test        (262 unit tests; ~3 s, no Whisper or render needed)
+- npm test        (270 unit tests; ~3 s, no Whisper or render needed)
+- npm run schema  (after changing src/schema.ts: regenerates schema/scenes.schema.json for VS Code autocomplete; ADR 26)
 - npm run test:visual [-- --update]   (12 reference frames of a fixture, in landscape and portrait = 24; ~45 s; see ADR 21, 25)
 
 ## Frame-check budget (Claude tokens)
@@ -55,7 +57,7 @@ Each frame read costs about 1.2K tokens; checking every scene of a 10-minute vid
 - Update docs/STATUS.md at the end of each session.
 
 ## Reference
-- docs/STATUS.md: current state. docs/adr/: why things are the way they are (25 ADRs). docs/cost.md: time, size and token costs.
+- docs/STATUS.md: current state. docs/adr/: why things are the way they are (26 ADRs). docs/cost.md: time, size and token costs.
 - claude/making-a-video.md: the video workflow, narration rules, scene choice. claude/features.md: every feature with snippets.
 - localdocs/TUTORIAL.md: Kapil's own short guide. localdocs/decisions.md: chat decisions. localdocs/phases.md: progress and roadmap.
 - examples/demo/: tracked sample project. handover/HANDOVER.md: the original brief.
