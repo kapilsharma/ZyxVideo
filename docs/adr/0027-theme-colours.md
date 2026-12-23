@@ -21,10 +21,11 @@ A CSS file does not fit here. Charts and flows are SVG whose colours are compute
 - **Captions** have their own colours and stay light text on a dark box in every preset, like subtitles.
 - **Contrast warnings:** `validate`, `render` and `preview` warn when text, muted, accent, good or bad is too close to the background (WCAG contrast: 4.5 for text, 3 for the others). Warnings don't block rendering.
 - `npm run test:visual` adds a third pass: all 12 checks in landscape with the light preset (`light-*.png`), 36 references in all.
-- **Step 3 (later commit):** per-item colours (chart rows, flow boxes, split panels) on top of this.
+- **Step 3, per-item colours:** an optional `"color"` (`#rrggbb`) on a 3D chart row (`series[]`), a 2D chart (all bars or the line) and a single bar (`data[]`), a flow box (`nodes[]`: outline and the dots leaving it) and a split panel. It wins over the theme: `seriesColor`, `chartColor`, `nodeColor` and `panelColor` in src/theme.ts. A visual check (`chart3d-colours`) covers it in all three passes (39 references).
 
 ## Consequences
 - Omitting `theme` keeps every existing project exactly as it was.
 - New scene components must take colours from `useTheme()`; a hex code in a component is a bug.
 - Images (`image` scenes, split panel images) are not recoloured. A dark diagram stays dark on a light theme.
 - Fonts are not part of the setting yet.
+- Own item colours don't change with the preset: a colour picked for dark may need changing for light. The contrast warnings don't check item colours.

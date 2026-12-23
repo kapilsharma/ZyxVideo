@@ -3,6 +3,7 @@ import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame, useVideoCo
 import type { SplitPanel, SplitScene } from "../schema";
 import { splitCues, type PanelCues } from "../split";
 import { useTheme } from "./useTheme";
+import { panelColor } from "../theme";
 import type { TimedScene } from "../timing";
 import { SceneHeading } from "./SceneHeading";
 import { useLayout } from "./useLayout";
@@ -19,7 +20,7 @@ const Panel: React.FC<{ panel: SplitPanel; cues: PanelCues; project: string; fro
   const theme = useTheme();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const color = { neutral: theme.accent, good: theme.good, bad: theme.bad }[panel.tone];
+  const color = panelColor(theme, panel);
   const fade = (at: number) => interpolate(frame, [at, at + fps * 0.35], [0, 1], clamp);
   const shown = fade(cues.panel);
   const count = panel.items?.length ?? 0;

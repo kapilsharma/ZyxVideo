@@ -459,6 +459,11 @@
                     },
                     "value": {
                       "type": "number"
+                    },
+                    "color": {
+                      "description": "Own colour (#rrggbb) for this bar, instead of the chart colour.",
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
                     }
                   },
                   "required": [
@@ -472,6 +477,11 @@
               "unit": {
                 "description": "Shown after values, e.g. \"/s\" or \"%\".",
                 "type": "string"
+              },
+              "color": {
+                "description": "Own colour (#rrggbb) for this chart's bars or line, instead of the accent.",
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
               }
             },
             "required": [
@@ -558,6 +568,11 @@
                       "type": "integer",
                       "minimum": 0,
                       "maximum": 3
+                    },
+                    "color": {
+                      "description": "Own colour (#rrggbb) for this box's outline and the dots leaving it, instead of its kind's colour.",
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
                     }
                   },
                   "required": [
@@ -771,6 +786,11 @@
                     "type": "string",
                     "minLength": 1,
                     "pattern": "\\.(png|jpe?g|webp|svg)$"
+                  },
+                  "color": {
+                    "description": "Own colour (#rrggbb) for this panel, instead of its tone's colour.",
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
                   }
                 },
                 "description": "Left (portrait: top) panel.",
@@ -808,6 +828,11 @@
                     "type": "string",
                     "minLength": 1,
                     "pattern": "\\.(png|jpe?g|webp|svg)$"
+                  },
+                  "color": {
+                    "description": "Own colour (#rrggbb) for this panel, instead of its tone's colour.",
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
                   }
                 },
                 "description": "Right (portrait: bottom) panel.",
@@ -891,6 +916,11 @@
                         "minimum": 0
                       },
                       "description": "One value per category, 0 or more."
+                    },
+                    "color": {
+                      "description": "Own colour (#rrggbb) for this row, instead of the theme palette.",
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
                     }
                   },
                   "required": [

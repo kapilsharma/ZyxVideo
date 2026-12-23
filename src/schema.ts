@@ -93,11 +93,12 @@ export const chartSceneSchema = z.object({
   heading: z.string().optional().describe("Text at the top of the scene."),
   kind: z.enum(["bar", "line"]).describe("Bar chart or line chart (a line needs at least two points)."),
   data: z
-    .array(z.object({ label: z.string(), value: z.number() }))
+    .array(z.object({ label: z.string(), value: z.number(), color: hexColor.optional().describe("Own colour (#rrggbb) for this bar, instead of the chart colour.") }))
     .min(1, "chart needs at least one data point")
     .describe("Points in order: { \"label\": \"10:00\", \"value\": 200 }."),
   // Shown after values, e.g. "/s" or "%".
   unit: z.string().optional().describe("Shown after values, e.g. \"/s\" or \"%\"."),
+  color: hexColor.optional().describe("Own colour (#rrggbb) for this chart's bars or line, instead of the accent."),
 });
 
 export const flowNodeKinds = ["service", "queue", "database", "client", "external"] as const;
@@ -117,6 +118,7 @@ export const flowSceneSchema = z.object({
         // Optional grid position (0-based). Defaults: col = position in the list, row = 0.
         col: z.number().int().min(0).max(5).optional().describe("Grid column, from 0. Default: position in the list."),
         row: z.number().int().min(0).max(3).optional().describe("Grid row, from 0. Default: 0."),
+        color: hexColor.optional().describe("Own colour (#rrggbb) for this box's outline and the dots leaving it, instead of its kind's colour."),
       }),
     )
     .min(2, "a flow needs at least two nodes")
@@ -167,6 +169,7 @@ const splitPanel = z
     tone: z.enum(["neutral", "good", "bad"]).default("neutral").describe("Colour: neutral (blue), good (green) or bad (red)."),
     items: z.array(z.string().min(1)).min(1).max(6).optional().describe("1-6 bullet items. Use either items or image."),
     image: imageFile.optional().describe("A picture instead of items."),
+    color: hexColor.optional().describe("Own colour (#rrggbb) for this panel, instead of its tone's colour."),
   })
   .refine((p) => (p.items ? 1 : 0) + (p.image ? 1 : 0) === 1, "a panel needs exactly one of: items, image");
 
@@ -192,6 +195,7 @@ export const chart3dSceneSchema = z.object({
       z.object({
         name: z.string().min(1).describe("Row name; the row appears when you say it."),
         values: z.array(z.number().min(0, "3D bars cannot be negative")).describe("One value per category, 0 or more."),
+        color: hexColor.optional().describe("Own colour (#rrggbb) for this row, instead of the theme palette."),
       }),
     )
     .min(1)

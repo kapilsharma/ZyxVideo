@@ -63,6 +63,14 @@ export const spec: ScenesFile = scenesFileSchema.parse({
       series: [{ name: "Front", values: [2, 3, 2.5, 4] }, { name: "Back", values: [1, 6, 8, 3] }],
       narration: "Front row first and the back row behind.",
     },
+    {
+      // Own colours per item (issue #3 step 3): two rows and a flow box would look the same
+      // in every theme, so one scene covers it.
+      id: "colours", type: "chart3d", heading: "Own colours", unit: "k",
+      categories: ["mon", "tue", "wed"],
+      series: [{ name: "Pink", values: [2, 4, 3], color: "#f472b6" }, { name: "Amber", values: [3, 5, 6], color: "#f59e0b" }],
+      narration: "Pink in front and amber behind.",
+    },
   ],
 });
 
@@ -95,4 +103,5 @@ export const checks: { name: string; scene: string; at: number }[] = [
   { name: "table", scene: "table", at: 0.95 },
   { name: "split", scene: "split", at: 0.9 },
   { name: "chart3d", scene: "chart3d", at: 0.95 },
+  { name: "chart3d-colours", scene: "colours", at: 0.95 },
 ];

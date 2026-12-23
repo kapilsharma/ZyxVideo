@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { scenesFileSchema } from "../src/schema";
-import { contrastRatio, darkTheme, lightTheme, resolveTheme, themeWarnings, withAlpha } from "../src/theme";
+import { chartColor, contrastRatio, darkTheme, lightTheme, nodeColor, panelColor, resolveTheme, seriesColor, themeWarnings, withAlpha } from "../src/theme";
 
 describe("withAlpha", () => {
   test("turns a hex colour into the same colour with transparency", () => {
@@ -107,5 +107,51 @@ describe("contrast warnings", () => {
     const w = themeWarnings(resolveTheme({ preset: "dark", colors: { background: "#ffffff" } }));
     assert.ok(w.some((m) => m.includes("text #f8fafc on background")));
     assert.ok(w.some((m) => m.includes("good")));
+  });
+});
+
+describe("per-item colours", () => {
+  const t = darkTheme;
+
+  test("3D chart rows: own colour, else the palette in order, repeating", () => {
+    assert.equal(seriesColor(t, { name: "a", values: [], color: "#f472b6" }, 0), "#f472b6");
+    assert.equal(seriesColor(t, { name: "a", values: [] }, 1), t.palette[1]);
+    assert.equal(seriesColor(t, { name: "a", values: [] }, t.palette.length), t.palette[0]);
+  });
+
+  test("2D chart: the bar's colour, else the chart's, else the accent", () => {
+    assert.equal(chartColor(t, { color: "#111111" }, { color: "#222222" }), "#222222");
+    assert.equal(chartColor(t, { color: "#111111" }, {}), "#111111");
+    assert.equal(chartColor(t, {}), t.accent);
+  });
+
+  test("flow box: own colour, else its kind's", () => {
+    assert.equal(nodeColor(t, { kind: "queue", color: "#123456" }), "#123456");
+    assert.equal(nodeColor(t, { kind: "queue" }), t.flowKinds.queue);
+  });
+
+  test("split panel: own colour, else its tone's", () => {
+    assert.equal(panelColor(t, { tone: "good", color: "#123456" }), "#123456");
+    assert.equal(panelColor(t, { tone: "good" }), t.good);
+    assert.equal(panelColor(t, { tone: "bad" }), t.bad);
+    assert.equal(panelColor(t, { tone: "neutral" }), t.accent);
+  });
+
+  test("scenes.json accepts own colours on chart rows, bars, charts, flow boxes and panels, and refuses bad ones", () => {
+    const ok = scenesFileSchema.safeParse({
+      title: "T",
+      scenes: [
+        { id: "a", type: "chart3d", narration: "x", categories: ["a", "b"], series: [{ name: "r", values: [1, 2], color: "#f472b6" }] },
+        { id: "b", type: "chart", kind: "bar", narration: "x", color: "#f59e0b", data: [{ label: "a", value: 1, color: "#16a34a" }] },
+        { id: "c", type: "flow", narration: "x", nodes: [{ id: "p", label: "P", color: "#f472b6" }, { id: "q", label: "Q" }] },
+        { id: "d", type: "split", narration: "x", left: { items: ["a"], color: "#f472b6" }, right: { items: ["b"] } },
+      ],
+    });
+    assert.ok(ok.success, ok.success ? "" : ok.error.message);
+    const bad = scenesFileSchema.safeParse({
+      title: "T",
+      scenes: [{ id: "a", type: "chart3d", narration: "x", categories: ["a", "b"], series: [{ name: "r", values: [1, 2], color: "pink" }] }],
+    });
+    assert.equal(bad.success, false);
   });
 });

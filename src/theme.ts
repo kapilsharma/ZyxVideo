@@ -2,7 +2,7 @@
 // through useTheme() (src/scenes/useTheme.ts), never hex codes of their own, so a project
 // can change colours in one place. Sizes depend on the output format and live in
 // src/format.ts (useLayout).
-import type { FlowNodeKind, ThemePreset, ThemeSettings } from "./schema";
+import type { Chart3dScene, ChartScene, FlowNode, FlowNodeKind, SplitPanel, ThemePreset, ThemeSettings } from "./schema";
 import type { TokenKind } from "./scenes/highlight";
 
 export type Theme = {
@@ -165,3 +165,12 @@ export const themeWarnings = (t: Theme): string[] => {
     .filter(([, a, , b, min]) => contrastRatio(a, b) < min)
     .map(([an, a, bn, b, min]) => `theme: ${an} ${a} on ${bn} ${b} is hard to read (contrast ${contrastRatio(a, b).toFixed(1)}, needs ${min})`);
 };
+
+// Per-item colours (issue #3 step 3): an item's own colour wins over the theme's.
+export const seriesColor = (t: Theme, series: Chart3dScene["series"][number], i: number): string =>
+  series.color ?? t.palette[i % t.palette.length];
+export const chartColor = (t: Theme, scene: Pick<ChartScene, "color">, point?: { color?: string }): string =>
+  point?.color ?? scene.color ?? t.accent;
+export const nodeColor = (t: Theme, node: Pick<FlowNode, "kind" | "color">): string => node.color ?? t.flowKinds[node.kind];
+export const panelColor = (t: Theme, panel: Pick<SplitPanel, "tone" | "color">): string =>
+  panel.color ?? { neutral: t.accent, good: t.good, bad: t.bad }[panel.tone];

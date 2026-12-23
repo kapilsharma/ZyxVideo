@@ -15,6 +15,7 @@ import {
 } from "../chart3d";
 import type { Chart3dScene } from "../schema";
 import { useTheme } from "./useTheme";
+import { seriesColor } from "../theme";
 import type { TimedScene } from "../timing";
 import { SceneHeading } from "./SceneHeading";
 import { useLayout } from "./useLayout";
@@ -33,7 +34,6 @@ const pts = (p: Pt[]) => p.map((q) => `${q.x},${q.y}`).join(" ");
 
 export const Chart3d: React.FC<{ scene: Chart3dScene; timed: TimedScene }> = ({ scene, timed }) => {
   const theme = useTheme();
-  const palette = theme.palette;
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const layout = useLayout();
@@ -113,7 +113,7 @@ export const Chart3d: React.FC<{ scene: Chart3dScene; timed: TimedScene }> = ({ 
             const x0 = c * cellW + (cellW - bw) / 2;
             const z0 = s * rowD + (rowD - bd) / 2;
             const f = barFaces(view, x0, x0 + bw, z0, z0 + bd, h);
-            const color = palette[s % palette.length];
+            const color = seriesColor(theme, scene.series[s], s);
             return (
               <g key={`${s}-${c}`}>
                 <polygon points={pts(f.side)} fill={shade(color, 0.62)} />
@@ -140,7 +140,7 @@ export const Chart3d: React.FC<{ scene: Chart3dScene; timed: TimedScene }> = ({ 
             const q = p(widthX + 18, 0, s * rowD + rowD / 2);
             const shown = barGrowth(frame, cues[s], 0, fps);
             return (
-              <text key={s} x={q.x} y={q.y + 8} fontSize={30} fontWeight={700} fill={palette[s % palette.length]} opacity={shown}>
+              <text key={s} x={q.x} y={q.y + 8} fontSize={30} fontWeight={700} fill={seriesColor(theme, scene.series[s], s)} opacity={shown}>
                 {sr.name}
               </text>
             );

@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import type { ChartScene } from "../schema";
 import { useTheme } from "./useTheme";
+import { chartColor } from "../theme";
 import { axisTicks, fmt, niceMax } from "../chart-scale";
 import { SceneHeading } from "./SceneHeading";
 import { useLayout } from "./useLayout";
@@ -40,7 +41,7 @@ export const Chart: React.FC<{ scene: ChartScene }> = ({ scene }) => {
       const top = y(d.value * g);
       return (
         <g key={i}>
-          <rect x={xCenter(i) - barW / 2} y={top} width={barW} height={M.top + PH - top} rx={8} fill={theme.accent} />
+          <rect x={xCenter(i) - barW / 2} y={top} width={barW} height={M.top + PH - top} rx={8} fill={chartColor(theme, scene, d)} />
           <text x={xCenter(i)} y={top - 14} textAnchor="middle" fontSize={30} fill={theme.text} opacity={g}>
             {fmt(d.value)}
             {unit}
@@ -63,10 +64,10 @@ export const Chart: React.FC<{ scene: ChartScene }> = ({ scene }) => {
     const peak = data.reduce((best, d, i) => (d.value > data[best].value ? i : best), 0);
     plot = (
       <g>
-        <polygon points={area} fill={theme.accent} opacity={0.12} />
-        <polyline points={line} fill="none" stroke={theme.accent} strokeWidth={6} strokeLinejoin="round" strokeLinecap="round" />
+        <polygon points={area} fill={chartColor(theme, scene)} opacity={0.12} />
+        <polyline points={line} fill="none" stroke={chartColor(theme, scene)} strokeWidth={6} strokeLinejoin="round" strokeLinecap="round" />
         {pts.map((p, i) =>
-          i <= progress ? <circle key={i} cx={p.x} cy={p.y} r={9} fill={theme.background} stroke={theme.accent} strokeWidth={5} /> : null,
+          i <= progress ? <circle key={i} cx={p.x} cy={p.y} r={9} fill={theme.background} stroke={chartColor(theme, scene)} strokeWidth={5} /> : null,
         )}
         {peak <= progress ? (
           <text x={pts[peak].x} y={pts[peak].y - 24} textAnchor="middle" fontSize={32} fontWeight={700} fill={theme.text}>

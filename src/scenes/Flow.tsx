@@ -13,6 +13,7 @@ import {
 } from "../flow";
 import type { FlowNode, FlowScene } from "../schema";
 import { useTheme } from "./useTheme";
+import { nodeColor } from "../theme";
 import type { TimedScene } from "../timing";
 import { SceneHeading } from "./SceneHeading";
 import { useLayout } from "./useLayout";
@@ -24,7 +25,7 @@ const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 const NodeShape: React.FC<{ node: FlowNode; box: Box; t: number }> = ({ node, box, t }) => {
   const theme = useTheme();
-  const color = theme.flowKinds[node.kind];
+  const color = nodeColor(theme, node);
   const { cx, cy, w, h } = box;
   const x = cx - w / 2;
   const y = cy - h / 2;
@@ -147,7 +148,7 @@ export const Flow: React.FC<{ scene: FlowScene; timed: TimedScene }> = ({ scene,
                     {e.label}
                   </text>
                 ) : null}
-                {pt ? <circle cx={pt.x} cy={pt.y} r={lit ? 11 : 9} fill={theme.flowKinds[scene.nodes.find((n) => n.id === e.from)!.kind]} /> : null}
+                {pt ? <circle cx={pt.x} cy={pt.y} r={lit ? 11 : 9} fill={nodeColor(theme, scene.nodes.find((n) => n.id === e.from)!)} /> : null}
               </g>
             );
           })}

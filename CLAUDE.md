@@ -38,9 +38,9 @@ Owner: Kapil (solution architect; records his own voice in Audacity on this Wind
 - npm run render:draft -- <name>
 - npm run render:draft -- <name> --scene <id>[,<id>]   (only those scenes; use this to check a fix)
 - add --format portrait to render / render:draft / preview / validate for a 1080x1920 mobile video (out/<name>-portrait*.mp4; ADR 25)
-- npm test        (287 unit tests; ~3 s, no Whisper or render needed)
+- npm test        (292 unit tests; ~3 s, no Whisper or render needed)
 - npm run schema  (after changing src/schema.ts: regenerates schema/scenes.schema.json for VS Code autocomplete; ADR 26)
-- npm run test:visual [-- --update]   (12 reference frames of a fixture, in landscape, portrait and the light theme = 36; ~70 s; see ADR 21, 25, 27)
+- npm run test:visual [-- --update]   (13 reference frames of a fixture, in landscape, portrait and the light theme = 39; ~70 s; see ADR 21, 25, 27)
 
 ## Frame-check budget (Claude tokens)
 Each frame read costs about 1.2K tokens; checking every scene of a 10-minute video would be about 300K.
