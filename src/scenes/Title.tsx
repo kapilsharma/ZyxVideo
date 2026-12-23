@@ -1,10 +1,11 @@
 import React from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import type { TitleScene } from "../schema";
-import { theme } from "../theme";
+import { useTheme } from "./useTheme";
 import { useLayout } from "./useLayout";
 
 export const Title: React.FC<{ scene: TitleScene }> = ({ scene }) => {
+  const theme = useTheme();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const layout = useLayout();

@@ -2,13 +2,12 @@ import React from "react";
 import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import type { SplitPanel, SplitScene } from "../schema";
 import { splitCues, type PanelCues } from "../split";
-import { theme } from "../theme";
+import { useTheme } from "./useTheme";
 import type { TimedScene } from "../timing";
 import { SceneHeading } from "./SceneHeading";
 import { useLayout } from "./useLayout";
 
 // Two panels side by side (ADR 18): before/after, pros/cons, happy path vs failure.
-const TONE_COLOR = { neutral: theme.accent, good: "#86efac", bad: "#f87171" } as const;
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 const Panel: React.FC<{ panel: SplitPanel; cues: PanelCues; project: string; fromLeft: boolean }> = ({
@@ -17,9 +16,10 @@ const Panel: React.FC<{ panel: SplitPanel; cues: PanelCues; project: string; fro
   project,
   fromLeft,
 }) => {
+  const theme = useTheme();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const color = TONE_COLOR[panel.tone];
+  const color = { neutral: theme.accent, good: theme.good, bad: theme.bad }[panel.tone];
   const fade = (at: number) => interpolate(frame, [at, at + fps * 0.35], [0, 1], clamp);
   const shown = fade(cues.panel);
   const count = panel.items?.length ?? 0;
@@ -77,6 +77,7 @@ const Panel: React.FC<{ panel: SplitPanel; cues: PanelCues; project: string; fro
 };
 
 export const Split: React.FC<{ scene: SplitScene; timed: TimedScene; project: string }> = ({ scene, timed, project }) => {
+  const theme = useTheme();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const layout = useLayout();

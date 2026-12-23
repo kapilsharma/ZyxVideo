@@ -1,10 +1,11 @@
 import React from "react";
 import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
-import { theme } from "../theme";
+import { useTheme } from "./useTheme";
 import { useLayout } from "./useLayout";
 
 // Shared heading for content scenes (bullets, code, image, chart).
 export const SceneHeading: React.FC<{ text: string; marginBottom?: number }> = ({ text, marginBottom = 48 }) => {
+  const theme = useTheme();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const layout = useLayout();

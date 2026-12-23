@@ -84,14 +84,3 @@ export const highlightLine = (line: string, lang: CodeLanguage): Token[] => {
   return out;
 };
 
-// Colours tuned for the dark theme (src/theme.ts).
-export const tokenColors: Record<TokenKind, string> = {
-  plain: "#e2e8f0",
-  keyword: "#c084fc",
-  string: "#86efac",
-  comment: "#64748b",
-  number: "#fdba74",
-  function: "#7dd3fc",
-  type: "#fde68a",
-  punct: "#94a3b8",
-};

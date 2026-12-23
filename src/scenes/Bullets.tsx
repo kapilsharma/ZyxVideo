@@ -2,12 +2,13 @@ import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import type { BulletsScene } from "../schema";
 import { revealFrames } from "../cues";
-import { theme } from "../theme";
+import { useTheme } from "./useTheme";
 import type { TimedScene } from "../timing";
 import { SceneHeading } from "./SceneHeading";
 import { useLayout } from "./useLayout";
 
 export const Bullets: React.FC<{ scene: BulletsScene; timed: TimedScene }> = ({ scene, timed }) => {
+  const theme = useTheme();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const layout = useLayout();

@@ -5,7 +5,7 @@ import { sceneAreaStyle } from "./layout";
 import type { ScenesFile } from "./schema";
 import { SceneView } from "./scenes";
 import { useLayout } from "./scenes/useLayout";
-import { theme } from "./theme";
+import { useTheme } from "./scenes/useTheme";
 import type { Timeline } from "./timing";
 import { overlapFrames, transitionState, type TransitionType } from "./transitions";
 
@@ -48,6 +48,7 @@ const enterEdges = (spec: ScenesFile, timeline: Timeline): Edge[] => {
 export const Video: React.FC<VideoProps> = ({ project, spec, timeline, audio }) => {
   const enters = enterEdges(spec, timeline);
   const layout = useLayout();
+  const theme = useTheme();
   const none: Edge = { type: "none", frames: 0 };
   return (
     <AbsoluteFill style={{ background: theme.background, fontFamily: theme.fontFamily }}>

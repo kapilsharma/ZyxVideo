@@ -1,13 +1,15 @@
 import React from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import type { CodeScene } from "../schema";
-import { theme } from "../theme";
-import { highlightLine, tokenColors } from "./highlight";
+import { useTheme } from "./useTheme";
+import { withAlpha } from "../theme";
+import { highlightLine } from "./highlight";
 import { codeFontSize, codeGutter } from "../fit";
 import { SceneHeading } from "./SceneHeading";
 import { useLayout } from "./useLayout";
 
 export const Code: React.FC<{ scene: CodeScene }> = ({ scene }) => {
+  const theme = useTheme();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const layout = useLayout();
@@ -41,7 +43,7 @@ export const Code: React.FC<{ scene: CodeScene }> = ({ scene }) => {
           lineHeight: 1.5,
           opacity: enter,
           transform: `translateY(${(1 - enter) * 30}px)`,
-          boxShadow: "0 20px 60px rgba(0,0,0,0.35)",
+          boxShadow: `0 20px 60px ${theme.shadow}`,
         }}
       >
         {lines.map((line, n) => {
@@ -55,14 +57,14 @@ export const Code: React.FC<{ scene: CodeScene }> = ({ scene }) => {
                 margin: "0 -24px",
                 padding: "0 24px",
                 borderRadius: 8,
-                background: isHi ? `rgba(56, 189, 248, ${0.16 * focus})` : "transparent",
+                background: isHi ? withAlpha(theme.accent, 0.16 * focus) : "transparent",
                 opacity: isHi ? 1 : 1 - 0.45 * focus,
               }}
             >
-              <span style={{ color: "#475569", width: `${gutter}ch`, flexShrink: 0 }}>{n + 1}</span>
+              <span style={{ color: theme.lineNumber, width: `${gutter}ch`, flexShrink: 0 }}>{n + 1}</span>
               <span>
                 {highlightLine(line, scene.language).map((t, k) => (
-                  <span key={k} style={{ color: tokenColors[t.kind] }}>
+                  <span key={k} style={{ color: theme.code[t.kind] }}>
                     {t.text}
                   </span>
                 ))}

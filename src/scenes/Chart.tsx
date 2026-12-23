@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import type { ChartScene } from "../schema";
-import { theme } from "../theme";
+import { useTheme } from "./useTheme";
 import { axisTicks, fmt, niceMax } from "../chart-scale";
 import { SceneHeading } from "./SceneHeading";
 import { useLayout } from "./useLayout";
@@ -13,6 +13,7 @@ const M = { top: 50, right: 40, bottom: 70, left: 120 }; // margins for labels
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 export const Chart: React.FC<{ scene: ChartScene }> = ({ scene }) => {
+  const theme = useTheme();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const layout = useLayout();
@@ -85,7 +86,7 @@ export const Chart: React.FC<{ scene: ChartScene }> = ({ scene }) => {
           <g opacity={axisIn}>
             {ticks.map((t, i) => (
               <g key={i}>
-                <line x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} stroke="#334155" strokeWidth={i === 0 ? 3 : 1.5} />
+                <line x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} stroke={theme.grid} strokeWidth={i === 0 ? 3 : 1.5} />
                 <text x={M.left - 20} y={y(t) + 10} textAnchor="end" fontSize={28} fill={theme.muted}>
                   {fmt(t)}
                   {unit}

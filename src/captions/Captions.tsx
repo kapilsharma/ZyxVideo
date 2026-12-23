@@ -6,10 +6,11 @@ import { paginate } from "../caption-pages";
 import { captionLineChars } from "../format";
 import { useLayout } from "../scenes/useLayout";
 import type { CaptionSettings } from "../schema";
-import { theme } from "../theme";
+import { useTheme } from "../scenes/useTheme";
 import type { Word } from "../words";
 
 export const Captions: React.FC<{ words: Word[]; settings: CaptionSettings }> = ({ words, settings }) => {
+  const theme = useTheme();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const nowMs = (frame / fps) * 1000;
@@ -36,7 +37,7 @@ export const Captions: React.FC<{ words: Word[]; settings: CaptionSettings }> = 
           maxWidth: layout.captionMaxWidth,
           padding: "14px 32px",
           borderRadius: 16,
-          background: "rgba(2, 6, 23, 0.78)",
+          background: theme.captionBackground,
           fontSize: settings.fontSize,
           fontWeight: 600,
           lineHeight: 1.3,

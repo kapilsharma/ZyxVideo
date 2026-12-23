@@ -11,26 +11,20 @@ import {
   packetProgress,
   type Box,
 } from "../flow";
-import type { FlowNode, FlowNodeKind, FlowScene } from "../schema";
-import { theme } from "../theme";
+import type { FlowNode, FlowScene } from "../schema";
+import { useTheme } from "./useTheme";
 import type { TimedScene } from "../timing";
 import { SceneHeading } from "./SceneHeading";
 import { useLayout } from "./useLayout";
 
 // Animated flow diagram (ADR 16): boxes appear as they are named, arrows draw themselves,
 // then small packets travel along them.
-const KIND_COLOR: Record<FlowNodeKind, string> = {
-  service: theme.accent,
-  queue: "#c084fc",
-  database: "#86efac",
-  client: "#fde68a",
-  external: theme.muted,
-};
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 const NodeShape: React.FC<{ node: FlowNode; box: Box; t: number }> = ({ node, box, t }) => {
-  const color = KIND_COLOR[node.kind];
+  const theme = useTheme();
+  const color = theme.flowKinds[node.kind];
   const { cx, cy, w, h } = box;
   const x = cx - w / 2;
   const y = cy - h / 2;
@@ -77,6 +71,7 @@ const NodeShape: React.FC<{ node: FlowNode; box: Box; t: number }> = ({ node, bo
 };
 
 export const Flow: React.FC<{ scene: FlowScene; timed: TimedScene }> = ({ scene, timed }) => {
+  const theme = useTheme();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const layout = useLayout();
@@ -152,7 +147,7 @@ export const Flow: React.FC<{ scene: FlowScene; timed: TimedScene }> = ({ scene,
                     {e.label}
                   </text>
                 ) : null}
-                {pt ? <circle cx={pt.x} cy={pt.y} r={lit ? 11 : 9} fill={KIND_COLOR[scene.nodes.find((n) => n.id === e.from)!.kind]} /> : null}
+                {pt ? <circle cx={pt.x} cy={pt.y} r={lit ? 11 : 9} fill={theme.flowKinds[scene.nodes.find((n) => n.id === e.from)!.kind]} /> : null}
               </g>
             );
           })}

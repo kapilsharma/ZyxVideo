@@ -2,17 +2,17 @@ import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import type { TableScene } from "../schema";
 import { cellTone, tableFontSize, tableRowFrames } from "../table";
-import { theme } from "../theme";
+import { useTheme } from "./useTheme";
+import { withAlpha } from "../theme";
 import type { TimedScene } from "../timing";
 import { SceneHeading } from "./SceneHeading";
 import { useLayout } from "./useLayout";
 
 // Comparison table (ADR 17): header first, then each row as its label is spoken.
-const YES = "#86efac";
-const NO = "#f87171";
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 export const Table: React.FC<{ scene: TableScene; timed: TimedScene }> = ({ scene, timed }) => {
+  const theme = useTheme();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const rowFrames = tableRowFrames(scene, timed.words, timed.durationInFrames, fps);
@@ -28,8 +28,8 @@ export const Table: React.FC<{ scene: TableScene; timed: TimedScene }> = ({ scen
     padding: `${fontSize * 0.45}px ${fontSize * 0.6}px`,
     textAlign: c === 0 ? "left" : "center",
     fontWeight: header || c === 0 ? 700 : 500,
-    color: header ? (c === hi ? theme.accent : theme.text) : c === 0 ? theme.text : "#cbd5e1",
-    background: c === hi ? "rgba(56, 189, 248, 0.10)" : "transparent",
+    color: header ? (c === hi ? theme.accent : theme.text) : c === 0 ? theme.text : theme.textSoft,
+    background: c === hi ? withAlpha(theme.accent, 0.1) : "transparent",
   });
 
   return (
@@ -63,10 +63,10 @@ export const Table: React.FC<{ scene: TableScene; timed: TimedScene }> = ({ scen
                     ...cellStyle(c, false),
                     opacity: t,
                     transform: `translateY(${(1 - t) * 16}px)`,
-                    borderBottom: last ? "none" : "1px solid #334155",
+                    borderBottom: last ? "none" : `1px solid ${theme.grid}`,
                     borderBottomLeftRadius: last && c === hi ? 16 : 0,
                     borderBottomRightRadius: last && c === hi ? 16 : 0,
-                    ...(tone !== "plain" ? { color: tone === "yes" ? YES : NO, fontWeight: 800, fontSize: fontSize * 1.15 } : {}),
+                    ...(tone !== "plain" ? { color: tone === "yes" ? theme.good : theme.bad, fontWeight: 800, fontSize: fontSize * 1.15 } : {}),
                   }}
                 >
                   {cell}

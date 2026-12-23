@@ -14,14 +14,13 @@ import {
   type View,
 } from "../chart3d";
 import type { Chart3dScene } from "../schema";
-import { theme } from "../theme";
+import { useTheme } from "./useTheme";
 import type { TimedScene } from "../timing";
 import { SceneHeading } from "./SceneHeading";
 import { useLayout } from "./useLayout";
 
 // Drawn 3D bar chart (ADR 22): oblique projection in plain SVG, no 3D engine. Drawing area
 // from the layout (wide in landscape, tall in portrait).
-const PALETTE = [theme.accent, "#c084fc", "#86efac", "#fde68a"];
 const DEPTH_FACTOR = 0.6;
 
 // Scale a #rrggbb colour's brightness (f < 1 darker, f > 1 lighter).
@@ -33,6 +32,8 @@ const shade = (hex: string, f: number) => {
 const pts = (p: Pt[]) => p.map((q) => `${q.x},${q.y}`).join(" ");
 
 export const Chart3d: React.FC<{ scene: Chart3dScene; timed: TimedScene }> = ({ scene, timed }) => {
+  const theme = useTheme();
+  const palette = theme.palette;
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const layout = useLayout();
@@ -85,8 +86,8 @@ export const Chart3d: React.FC<{ scene: Chart3dScene; timed: TimedScene }> = ({ 
               const b = p(widthX, y, back);
               return (
                 <g key={i}>
-                  <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#334155" strokeWidth={i === 0 ? 2.5 : 1.2} />
-                  <line x1={p(0, y, 0).x} y1={p(0, y, 0).y} x2={a.x} y2={a.y} stroke="#334155" strokeWidth={1} opacity={i === 0 ? 1 : 0.5} />
+                  <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={theme.grid} strokeWidth={i === 0 ? 2.5 : 1.2} />
+                  <line x1={p(0, y, 0).x} y1={p(0, y, 0).y} x2={a.x} y2={a.y} stroke={theme.grid} strokeWidth={1} opacity={i === 0 ? 1 : 0.5} />
                   <text x={p(0, y, 0).x - 18} y={p(0, y, 0).y + 9} textAnchor="end" fontSize={26} fill={theme.muted}>
                     {fmt(t)}
                     {unit}
@@ -112,7 +113,7 @@ export const Chart3d: React.FC<{ scene: Chart3dScene; timed: TimedScene }> = ({ 
             const x0 = c * cellW + (cellW - bw) / 2;
             const z0 = s * rowD + (rowD - bd) / 2;
             const f = barFaces(view, x0, x0 + bw, z0, z0 + bd, h);
-            const color = PALETTE[s % PALETTE.length];
+            const color = palette[s % palette.length];
             return (
               <g key={`${s}-${c}`}>
                 <polygon points={pts(f.side)} fill={shade(color, 0.62)} />
@@ -139,7 +140,7 @@ export const Chart3d: React.FC<{ scene: Chart3dScene; timed: TimedScene }> = ({ 
             const q = p(widthX + 18, 0, s * rowD + rowD / 2);
             const shown = barGrowth(frame, cues[s], 0, fps);
             return (
-              <text key={s} x={q.x} y={q.y + 8} fontSize={30} fontWeight={700} fill={PALETTE[s % PALETTE.length]} opacity={shown}>
+              <text key={s} x={q.x} y={q.y + 8} fontSize={30} fontWeight={700} fill={palette[s % palette.length]} opacity={shown}>
                 {sr.name}
               </text>
             );
