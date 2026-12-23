@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { checks, PROJECT, spec, words, AUDIO } from "../tests/visual/fixture";
 import { frameSize } from "../src/format";
-import type { VideoFormat } from "../src/schema";
+import type { ThemeSettings, VideoFormat } from "../src/schema";
 import { buildTimeline } from "../src/timing";
 import { FFMPEG, OUT_DIR, PROJECTS_DIR, ROOT, fail, hasFlag, run, runRemotion } from "./lib";
 import { compareImages, decodePng, encodePngRgb } from "./png";
@@ -44,23 +44,25 @@ fs.rmSync(WORK, { recursive: true, force: true });
 fs.mkdirSync(REF_DIR, { recursive: true });
 
 // Every check in both shapes (ADR 25): landscape references keep their names, portrait ones
-// are prefixed "portrait-".
-const formats: { format: VideoFormat; prefix: string }[] = [
+// are prefixed "portrait-". The light colour preset (ADR 27) is checked in landscape as "light-".
+const formats: { format: VideoFormat; prefix: string; theme?: ThemeSettings }[] = [
   { format: "landscape", prefix: "" },
   { format: "portrait", prefix: "portrait-" },
+  { format: "landscape", prefix: "light-", theme: { preset: "light", colors: {} } },
 ];
 
 let failed = 0;
 let updated = 0;
 const total = checks.length * formats.length;
-for (const { format, prefix } of formats) {
-  const dir = path.join(WORK, `frames-${format}`);
+for (const { format, prefix, theme } of formats) {
+  const variant = `${prefix}${format}`;
+  const dir = path.join(WORK, `frames-${variant}`);
   fs.mkdirSync(dir, { recursive: true });
-  const propsFile = path.join(WORK, `props-${format}.json`);
-  fs.writeFileSync(propsFile, JSON.stringify({ project: PROJECT, spec: { ...spec, format }, timeline, audio: AUDIO, checkFrames: frames }));
+  const propsFile = path.join(WORK, `props-${variant}.json`);
+  fs.writeFileSync(propsFile, JSON.stringify({ project: PROJECT, spec: { ...spec, format, theme }, timeline, audio: AUDIO, checkFrames: frames }));
 
   const size = frameSize(format);
-  console.log(`Rendering ${checks.length} ${format} check frames (${size.width / 2}x${size.height / 2})...`);
+  console.log(`Rendering ${checks.length} ${prefix}${format} check frames (${size.width / 2}x${size.height / 2})...`);
   const started = Date.now();
   runRemotion([
     "render", "src/index.ts", "VisualCheck", dir,

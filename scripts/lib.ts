@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { scenesFileSchema, videoFormats, type ScenesFile, type VideoFormat } from "../src/schema";
 import { readabilityWarnings } from "../src/fit";
+import { resolveTheme, themeWarnings } from "../src/theme";
 import { layoutFor } from "../src/format";
 import { buildTimeline, TimingError, type Timeline } from "../src/timing";
 import { applyCuts, computeCuts, keptSegments, parseSilences, totalCut, type Interval } from "../src/trim";
@@ -205,6 +206,7 @@ export const prepareProject = (project: LoadedProject, opts: { writeAudio: boole
   const timeline = loadTimeline(project, words);
   // Text too small for the format (long code lines in portrait, ...), ADR 25.
   timeline.warnings.push(...readabilityWarnings(project.spec, layoutFor(project.spec.format)));
+  timeline.warnings.push(...themeWarnings(resolveTheme(project.spec.theme)));
   return { timeline, audio, trim };
 };
 

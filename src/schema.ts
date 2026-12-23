@@ -7,6 +7,35 @@ export const transitionTypes = ["none", "fade", "slide"] as const;
 // Output shape (ADR 25): landscape 1920x1080, or portrait 1080x1920 for Shorts, Reels and LinkedIn.
 export const videoFormats = ["landscape", "portrait"] as const;
 
+// Colour presets (ADR 27, issue #3). "dark" is the original look.
+export const themePresets = ["dark", "light"] as const;
+
+// The theme colours a project may override (src/theme.ts has the full set per preset).
+export const themeColorNames = ["background", "surface", "text", "muted", "accent", "good", "bad"] as const;
+
+export const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, "colour must be #rrggbb, e.g. \"#38bdf8\"");
+
+const themeColorHelp: Record<(typeof themeColorNames)[number], string> = {
+  background: "Behind everything.",
+  surface: "Panels, code boxes and flow boxes.",
+  text: "Main text.",
+  muted: "Secondary text: sublabels, axis labels, arrows, words not yet spoken in captions.",
+  accent: "Highlights: bullets, the spoken caption word, highlighted columns and paths, service boxes, the first chart row.",
+  good: "✓ cells and \"good\" split panels.",
+  bad: "✗ cells and \"bad\" split panels.",
+};
+
+export const themeSettingsSchema = z
+  .object({
+    preset: z.enum(themePresets).default("dark").describe("Starting colours: dark (default) or light. colors and palette change it further."),
+    colors: z
+      .object(Object.fromEntries(themeColorNames.map((n) => [n, hexColor.optional().describe(themeColorHelp[n])])) as Record<(typeof themeColorNames)[number], z.ZodOptional<typeof hexColor>>)
+      .default({})
+      .describe("Override single colours of the preset, as #rrggbb."),
+    palette: z.array(hexColor).min(1).max(8).optional().describe("Chart colours in order: 3D chart rows, front first. Repeats when there are more rows."),
+  })
+  .describe("Colours of the video (issue #3). Omit for the original dark look.");
+
 const sceneBase = {
   id: z.string().min(1, "id must not be empty").describe("Unique short name for the scene, e.g. \"s3\". Used by --scene."),
   narration: z.string().min(1, "narration must not be empty").describe("Exactly what you say during this scene. Must match the recording; the scene lasts as long as you take to say it."),
@@ -193,6 +222,8 @@ export const scenesFileSchema = z
     // Optional: landscape (default) or portrait (ADR 25). The --format flag of render,
     // preview and validate overrides it, so one project can come out in both shapes.
     format: z.enum(videoFormats).default("landscape").describe("landscape (1920x1080) or portrait (1080x1920, Shorts/Reels/LinkedIn). The --format flag overrides it."),
+    // Optional colours (ADR 27). Omit for the original dark look.
+    theme: themeSettingsSchema.optional(),
     // Optional: shorten long pauses in the recording (ADR 13). The recording itself is not changed.
     trimSilence: z
       .object({
@@ -338,3 +369,5 @@ export type CaptionSettings = ScenesFile["captions"];
 export type Scene = z.infer<typeof sceneSchema>;
 export type ScenesFile = z.infer<typeof scenesFileSchema>;
 export type VideoFormat = (typeof videoFormats)[number];
+export type ThemePreset = (typeof themePresets)[number];
+export type ThemeSettings = z.infer<typeof themeSettingsSchema>;

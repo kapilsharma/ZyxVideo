@@ -30,6 +30,75 @@
         "portrait"
       ]
     },
+    "theme": {
+      "type": "object",
+      "properties": {
+        "preset": {
+          "default": "dark",
+          "description": "Starting colours: dark (default) or light. colors and palette change it further.",
+          "type": "string",
+          "enum": [
+            "dark",
+            "light"
+          ]
+        },
+        "colors": {
+          "default": {},
+          "description": "Override single colours of the preset, as #rrggbb.",
+          "type": "object",
+          "properties": {
+            "background": {
+              "description": "Behind everything.",
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "surface": {
+              "description": "Panels, code boxes and flow boxes.",
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "text": {
+              "description": "Main text.",
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "muted": {
+              "description": "Secondary text: sublabels, axis labels, arrows, words not yet spoken in captions.",
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "accent": {
+              "description": "Highlights: bullets, the spoken caption word, highlighted columns and paths, service boxes, the first chart row.",
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "good": {
+              "description": "✓ cells and \"good\" split panels.",
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "bad": {
+              "description": "✗ cells and \"bad\" split panels.",
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "palette": {
+          "description": "Chart colours in order: 3D chart rows, front first. Repeats when there are more rows.",
+          "minItems": 1,
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          }
+        }
+      },
+      "description": "Colours of the video (issue #3). Omit for the original dark look.",
+      "additionalProperties": false
+    },
     "trimSilence": {
       "description": "Shorten long pauses in the recording (the file itself is not changed).",
       "type": "object",

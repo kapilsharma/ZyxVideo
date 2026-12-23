@@ -59,6 +59,8 @@ Optional: `"trimSilence": { "maxPauseMs": 500 }` shortens every pause in the rec
 
 Optional: `"format": "portrait"` makes the video 1080x1920 for Shorts, Reels and LinkedIn (default `"landscape"`, 1920x1080). The `--format` flag overrides it, so one project can be rendered both ways. In portrait, flow diagrams run top to bottom, split panels stack, and content and captions stay clear of the platforms' buttons. `validate` warns when code or a table would be too small to read. Details: ADR 25.
 
+Optional: `"theme": { "preset": "light", "colors": { "accent": "#f59e0b" }, "palette": ["#0284c7", "#9333ea"] }` changes the colours. Presets `dark` (default) and `light`; `colors` overrides background, surface, text, muted, accent, good or bad (`#rrggbb`); `palette` sets the chart row colours. Captions stay light on dark. `validate` warns about colour pairs that are hard to read. Details: ADR 27.
+
 In VS Code, `scenes.json` files under `projects/` and `examples/` get autocomplete, hover help, a ready-made snippet per scene type (type `{` inside `"scenes"`) and squiggles for typos or wrong values. The schema is generated from `src/schema.ts`: after changing it, run `npm run schema`. Cross-field checks (duplicate ids, missing nodes) still come from `npm run validate`. Details: ADR 26.
 
 Optional: `"captions": { "position": "top", "fontSize": 44, "maxChars": 36 }` changes where captions appear, their size and the longest line (defaults: bottom, 52, 42). `"enabled": false` turns them off.
@@ -126,6 +128,7 @@ The contract is `src/schema.ts` (Zod). Adding a scene type takes a schema entry,
 | 24 | Pre-commit privacy check; `projects/` as a private repository |
 | 25 | Portrait output format for mobile (`format`, `--format`) |
 | 26 | JSON Schema for editing scenes.json in VS Code (`npm run schema`) |
+| 27 | Project colours: `theme` setting with dark and light presets |
 
 ## What works
 
@@ -140,6 +143,7 @@ Verified on 2026-12-22 on the target machine (Windows 11, 4 cores, 16 GB RAM) wi
 - Bullets appear as each item is spoken.
 - Portrait 1080x1920 for mobile (2026-12-23): the 74.9 s demo renders as a 720x1280 draft in 94 s, from the same project with `--format portrait`. Landscape output is pixel-identical to before.
 - Nine scene types: title, bullets, code (syntax highlighting, highlighted lines), image (own PNG/SVG), chart (bar and line), an animated flow diagram (boxes on cue, self-drawing arrows, moving packets), a comparison table (rows on cue, ✓/✗ marks, highlighted column), a two-column split (two panels, items on cue), and a drawn 3D bar chart (rows grow as they are named, optional camera swing).
+- Colours (2026-12-23): dark (original) and light presets, own colours and chart palette per project, contrast warnings.
 - Editing help in VS Code (2026-12-23): autocomplete, hover help, scene snippets and typo squiggles for scenes.json, from a JSON Schema generated from the Zod contract.
 - Clear errors: schema problems and narration that is not in the recording name the scene and field; a re-recorded voice with an old `words.json` is refused.
 - Runs under Windows App Control: whisper.cpp, Chrome Headless Shell and ffmpeg all work, with no global installs beyond Node.
@@ -147,7 +151,7 @@ Verified on 2026-12-22 on the target machine (Windows 11, 4 cores, 16 GB RAM) wi
 ## What is fragile
 
 - **Visual checks use this machine's fonts and Chrome:** `npm run test:visual` references must be regenerated (`-- --update`) on another OS or after a Remotion upgrade.
-- **Unit tests cover the timing logic** (270 unit tests: alignment, scene boundaries, caption timing and line splitting, Whisper clean-up, bullet cues, silence trimming, transitions, flow diagrams, tables, split panels, scene layout, output formats and readability, per-scene ranges, 3D charts, PNG comparison, the editor JSON Schema). Scene components are covered by `npm run test:visual` (12 reference frames per format, 24 in all; ADR 21, 25).
+- **Unit tests cover the timing logic** (287 unit tests: alignment, scene boundaries, caption timing and line splitting, Whisper clean-up, bullet cues, silence trimming, transitions, flow diagrams, tables, split panels, scene layout, output formats and readability, per-scene ranges, 3D charts, PNG comparison, the editor JSON Schema, theme colours and contrast). Scene components are covered by `npm run test:visual` (12 reference frames per format, plus the light preset: 36 in all; ADR 21, 25, 27).
 - **whisper.cpp is pinned to 1.9.2** and needs a folder workaround (`Release/` → `build/bin/`). Later releases do not ship the Windows zip the installer expects (ADR 7).
 - **DTW timing depends on `--no-flash-attn`.** Without it, word times can be off by 1.5 s. The transcribe script warns if DTW is missing.
 - **Narration must match the recording:** at least 50% of each scene's words. Ad-libs are not shown in captions (ADR 10).

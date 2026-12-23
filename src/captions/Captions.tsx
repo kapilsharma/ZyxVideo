@@ -49,7 +49,7 @@ export const Captions: React.FC<{ words: Word[]; settings: CaptionSettings }> = 
           const next = page.words[i + 1]?.startMs ?? page.endMs;
           const active = spoken && nowMs < Math.max(w.endMs, Math.min(next, w.endMs + 200));
           return (
-            <span key={i} style={{ color: active ? theme.accent : spoken ? theme.text : theme.muted }}>
+            <span key={i} style={{ color: active ? theme.captionActive : spoken ? theme.captionText : theme.captionMuted }}>
               {i > 0 ? " " : ""}
               {w.text}
             </span>
