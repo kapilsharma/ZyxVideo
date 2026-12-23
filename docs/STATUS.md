@@ -1,5 +1,5 @@
 # Status
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 ## Where things stand
 - **Phases 1-3 closed.** Go/no-go: continue. Roadmap: phase 3 ✅ → personal tutorial ✅ → **real video projects (next)**.
@@ -8,6 +8,10 @@ Last updated: 2026-12-22
 - Iteration: `npm run preview` (live reload), `render:draft -- <name> --scene <id>`.
 - Quality: 227 unit tests (`npm test`), 12 visual reference frames (`npm run test:visual`), pre-commit privacy check (ADR 24).
 - Demo: `examples/demo` (tracked sample) = `projects/demo` (local, with Kapil's recording): "What is a message queue?", 10 scenes, 74.9 s, every scene type.
+
+## Voice and publishing
+- Kapil records every narration himself; no voice cloning (decided 2026-12-23). The Windows TTS voice is for tests only.
+- YouTube "AI use" disclosure: **No** for a normal video (own voice, code-drawn animations, Whisper captions; disclosure covers realistic AI media). **Yes** if a TTS/cloned voice or realistic AI images are ever used. Details: localdocs/TUTORIAL.md section 6.
 
 ## Measured (HP laptop, see docs/cost.md)
 1080p render of the 74.9 s demo: 145-198 s; 720p draft ~100 s; one scene ~20 s; transcription of 76 s: 33 s. 10-minute video: ~20-35 min final, ~12-15 min draft, ~55-60 MB.
