@@ -3,7 +3,9 @@ import { spawnSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { scenesFileSchema, type ScenesFile } from "../src/schema";
+import { scenesFileSchema, videoFormats, type ScenesFile, type VideoFormat } from "../src/schema";
+import { readabilityWarnings } from "../src/fit";
+import { layoutFor } from "../src/format";
 import { buildTimeline, TimingError, type Timeline } from "../src/timing";
 import { applyCuts, computeCuts, keptSegments, parseSilences, totalCut, type Interval } from "../src/trim";
 import type { Word, WordsFile } from "../src/words";
@@ -32,7 +34,7 @@ export const fail = (message: string): never => {
 };
 
 // Flags that take a value as the next argument (`--scene s3`); `--scene=s3` also works.
-const VALUE_FLAGS = new Set(["--scene"]);
+const VALUE_FLAGS = new Set(["--scene", "--format"]);
 
 // Value of `--name=value` or `--name value`, if given.
 export const flagValue = (flag: string): string | undefined => {
@@ -91,6 +93,12 @@ export const loadProject = (name: string, opts: { requireVoice?: boolean } = {})
   }
 
   const spec = result.data!;
+  // --format landscape|portrait overrides the file (ADR 25): one project, both shapes.
+  const format = flagValue("--format");
+  if (format !== undefined) {
+    if (!(videoFormats as readonly string[]).includes(format)) fail(`--format must be one of: ${videoFormats.join(", ")} (got "${format}")`);
+    spec.format = format as VideoFormat;
+  }
   const voicePath = path.join(dir, spec.voice);
   if (opts.requireVoice !== false && !fs.existsSync(voicePath)) {
     fail(`Voice file not found: ${path.relative(ROOT, voicePath)}`);
@@ -194,7 +202,10 @@ export const prepareProject = (project: LoadedProject, opts: { writeAudio: boole
     trim = { cuts, removedMs: totalCut(cuts), originalMs };
     if (opts.writeAudio && cuts.length) audio = writeTrimmedAudio(project, cuts, originalMs);
   }
-  return { timeline: loadTimeline(project, words), audio, trim };
+  const timeline = loadTimeline(project, words);
+  // Text too small for the format (long code lines in portrait, ...), ADR 25.
+  timeline.warnings.push(...readabilityWarnings(project.spec, layoutFor(project.spec.format)));
+  return { timeline, audio, trim };
 };
 
 // Props go through a file: inline JSON loses its quotes on the Windows command line.

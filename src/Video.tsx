@@ -4,6 +4,7 @@ import { Captions } from "./captions/Captions";
 import { sceneAreaStyle } from "./layout";
 import type { ScenesFile } from "./schema";
 import { SceneView } from "./scenes";
+import { useLayout } from "./scenes/useLayout";
 import { theme } from "./theme";
 import type { Timeline } from "./timing";
 import { overlapFrames, transitionState, type TransitionType } from "./transitions";
@@ -46,11 +47,12 @@ const enterEdges = (spec: ScenesFile, timeline: Timeline): Edge[] => {
 
 export const Video: React.FC<VideoProps> = ({ project, spec, timeline, audio }) => {
   const enters = enterEdges(spec, timeline);
+  const layout = useLayout();
   const none: Edge = { type: "none", frames: 0 };
   return (
     <AbsoluteFill style={{ background: theme.background, fontFamily: theme.fontFamily }}>
-      {/* Scenes use the area outside the caption band (none when captions are off). */}
-      <AbsoluteFill style={sceneAreaStyle(spec.captions)}>
+      {/* Scenes use the area outside the caption band and, in portrait, the safe areas. */}
+      <AbsoluteFill style={sceneAreaStyle(spec.captions, layout)}>
         {timeline.scenes.map((timed, i) => {
           // A scene stays up while the next one transitions in over it.
           const exit = enters[i + 1] ?? none;

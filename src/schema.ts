@@ -4,6 +4,9 @@ import { z } from "zod";
 
 export const transitionTypes = ["none", "fade", "slide"] as const;
 
+// Output shape (ADR 25): landscape 1920x1080, or portrait 1080x1920 for Shorts, Reels and LinkedIn.
+export const videoFormats = ["landscape", "portrait"] as const;
+
 const sceneBase = {
   id: z.string().min(1, "id must not be empty"),
   narration: z.string().min(1, "narration must not be empty"),
@@ -180,6 +183,9 @@ export const scenesFileSchema = z
     title: z.string().min(1),
     fps: z.literal(30).default(30),
     voice: z.string().min(1).default("voice.mp3"),
+    // Optional: landscape (default) or portrait (ADR 25). The --format flag of render,
+    // preview and validate overrides it, so one project can come out in both shapes.
+    format: z.enum(videoFormats).default("landscape"),
     // Optional: shorten long pauses in the recording (ADR 13). The recording itself is not changed.
     trimSilence: z
       .object({
@@ -321,3 +327,4 @@ export type CodeLanguage = (typeof codeLanguages)[number];
 export type CaptionSettings = ScenesFile["captions"];
 export type Scene = z.infer<typeof sceneSchema>;
 export type ScenesFile = z.infer<typeof scenesFileSchema>;
+export type VideoFormat = (typeof videoFormats)[number];

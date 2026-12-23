@@ -9,7 +9,7 @@ const { timeline, trim } = prepareProject(project, { writeAudio: false });
 const fps = project.spec.fps;
 const s = (frames: number) => (frames / fps).toFixed(2);
 
-console.log(`✔ projects/${project.name} is valid: "${project.spec.title}"`);
+console.log(`✔ projects/${project.name} is valid: "${project.spec.title}" (${project.spec.format})`);
 console.log(`  id      type      start    end      len   speech  match`);
 timeline.scenes.forEach((t, i) => {
   const type = project.spec.scenes[i].type;

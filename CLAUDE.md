@@ -36,8 +36,9 @@ Owner: Kapil (solution architect; records his own voice in Audacity on this Wind
 - npm run render -- <name>
 - npm run render:draft -- <name>
 - npm run render:draft -- <name> --scene <id>[,<id>]   (only those scenes; use this to check a fix)
-- npm test        (227 unit tests; ~3 s, no Whisper or render needed)
-- npm run test:visual [-- --update]   (12 reference frames of a fixture; ~30 s; see ADR 21)
+- add --format portrait to render / render:draft / preview / validate for a 1080x1920 mobile video (out/<name>-portrait*.mp4; ADR 25)
+- npm test        (262 unit tests; ~3 s, no Whisper or render needed)
+- npm run test:visual [-- --update]   (12 reference frames of a fixture, in landscape and portrait = 24; ~45 s; see ADR 21, 25)
 
 ## Frame-check budget (Claude tokens)
 Each frame read costs about 1.2K tokens; checking every scene of a 10-minute video would be about 300K.
@@ -54,7 +55,7 @@ Each frame read costs about 1.2K tokens; checking every scene of a 10-minute vid
 - Update docs/STATUS.md at the end of each session.
 
 ## Reference
-- docs/STATUS.md: current state. docs/adr/: why things are the way they are (24 ADRs). docs/cost.md: time, size and token costs.
+- docs/STATUS.md: current state. docs/adr/: why things are the way they are (25 ADRs). docs/cost.md: time, size and token costs.
 - claude/making-a-video.md: the video workflow, narration rules, scene choice. claude/features.md: every feature with snippets.
 - localdocs/TUTORIAL.md: Kapil's own short guide. localdocs/decisions.md: chat decisions. localdocs/phases.md: progress and roadmap.
 - examples/demo/: tracked sample project. handover/HANDOVER.md: the original brief.

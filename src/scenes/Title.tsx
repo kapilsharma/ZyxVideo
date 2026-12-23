@@ -2,10 +2,12 @@ import React from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import type { TitleScene } from "../schema";
 import { theme } from "../theme";
+import { useLayout } from "./useLayout";
 
 export const Title: React.FC<{ scene: TitleScene }> = ({ scene }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const layout = useLayout();
   const enter = spring({ frame, fps, config: { damping: 200 } });
   const subtitleOpacity = interpolate(frame, [fps * 0.4, fps * 0.9], [0, 1], {
     extrapolateLeft: "clamp",
@@ -17,13 +19,13 @@ export const Title: React.FC<{ scene: TitleScene }> = ({ scene }) => {
       style={{
         justifyContent: "center",
         alignItems: "center",
-        padding: theme.padding,
+        padding: layout.padding,
         textAlign: "center",
       }}
     >
       <div
         style={{
-          fontSize: 112,
+          fontSize: layout.titleSize,
           fontWeight: 700,
           lineHeight: 1.15,
           color: theme.text,

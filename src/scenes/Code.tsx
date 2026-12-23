@@ -3,25 +3,21 @@ import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } fr
 import type { CodeScene } from "../schema";
 import { theme } from "../theme";
 import { highlightLine, tokenColors } from "./highlight";
+import { codeFontSize, codeGutter } from "../fit";
 import { SceneHeading } from "./SceneHeading";
-
-// Frame area for scenes is 1920 x (1080 - captionBand).
-const PANEL_MAX_WIDTH = 1920 - theme.padding * 2;
-const CHAR_WIDTH = 0.6; // monospace glyph width relative to font size
+import { useLayout } from "./useLayout";
 
 export const Code: React.FC<{ scene: CodeScene }> = ({ scene }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const layout = useLayout();
+  const PANEL_MAX_WIDTH = layout.width - layout.padding * 2;
   const lines = scene.code.replace(/\s+$/, "").split("\n");
   const highlighted = new Set(scene.highlightLines ?? []);
 
-  // Fit the code: shrink the font for long lines or many lines, never above 46px.
-  const gutter = String(lines.length).length + 2;
-  const longest = Math.max(...lines.map((l) => l.length)) + gutter;
-  const availableHeight = 1080 - theme.captionBand - theme.padding * 1.2 - (scene.heading ? 150 : 0);
-  const fontSize = Math.floor(
-    Math.min(46, (PANEL_MAX_WIDTH - 96) / (longest * CHAR_WIDTH), (availableHeight - 96) / (lines.length * 1.5)),
-  );
+  // Fit the code: shrink the font for long lines or many lines, never above 46px (src/fit.ts).
+  const gutter = codeGutter(scene.code);
+  const fontSize = codeFontSize(scene, layout);
 
   const enter = spring({ frame, fps, config: { damping: 200 } });
   // Highlighted lines light up after the panel is in; others dim.
@@ -30,7 +26,7 @@ export const Code: React.FC<{ scene: CodeScene }> = ({ scene }) => {
     : 0;
 
   return (
-    <AbsoluteFill style={{ padding: `${theme.padding * 0.6}px ${theme.padding}px`, justifyContent: "center" }}>
+    <AbsoluteFill style={{ padding: `${layout.padding * 0.6}px ${layout.padding}px`, justifyContent: "center" }}>
       {scene.heading ? <SceneHeading text={scene.heading} /> : null}
       <div
         style={{

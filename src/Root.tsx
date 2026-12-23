@@ -1,5 +1,6 @@
 import React from "react";
 import { Composition } from "remotion";
+import { frameSize } from "./format";
 import { loadPreviewProps } from "./preview-data";
 import { Video, type VideoProps } from "./Video";
 import { VisualCheck, type VisualCheckProps } from "./VisualCheck";
@@ -12,6 +13,7 @@ const placeholderProps: VideoProps = {
     title: "No project loaded",
     fps: 30,
     voice: "voice.mp3",
+    format: "landscape",
     captions: { enabled: true, position: "bottom", fontSize: 52, maxChars: 42 },
     transition: { type: "none", durationMs: 400 },
     scenes: [
@@ -47,7 +49,9 @@ export const RemotionRoot: React.FC = () => (
     fps={30}
     durationInFrames={90}
     defaultProps={defaultProps}
+    // Frame size from the project's format (ADR 25): 1920x1080 or 1080x1920.
     calculateMetadata={({ props }) => ({
+      ...frameSize(props.spec.format),
       fps: props.spec.fps,
       durationInFrames: props.timeline.durationInFrames,
     })}
@@ -64,6 +68,7 @@ export const RemotionRoot: React.FC = () => (
     // As long as the video: Remotion clamps the (frozen) frame to the composition length.
     // The visual script renders only the first checkFrames.length frames.
     calculateMetadata={({ props }) => ({
+      ...frameSize(props.spec.format),
       fps: props.spec.fps,
       durationInFrames: Math.max(props.checkFrames.length, props.timeline.durationInFrames),
     })}

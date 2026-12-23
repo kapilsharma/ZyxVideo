@@ -5,8 +5,6 @@ import {
   bezierPoint,
   edgeBends,
   edgeCurve,
-  FLOW_H,
-  FLOW_W,
   flowCues,
   highlightCues,
   layoutNodes,
@@ -17,6 +15,7 @@ import type { FlowNode, FlowNodeKind, FlowScene } from "../schema";
 import { theme } from "../theme";
 import type { TimedScene } from "../timing";
 import { SceneHeading } from "./SceneHeading";
+import { useLayout } from "./useLayout";
 
 // Animated flow diagram (ADR 16): boxes appear as they are named, arrows draw themselves,
 // then small packets travel along them.
@@ -80,7 +79,10 @@ const NodeShape: React.FC<{ node: FlowNode; box: Box; t: number }> = ({ node, bo
 export const Flow: React.FC<{ scene: FlowScene; timed: TimedScene }> = ({ scene, timed }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const boxes = layoutNodes(scene.nodes);
+  const layout = useLayout();
+  // Portrait: taller drawing area, and the grid turned so the flow runs top to bottom.
+  const { w: FLOW_W, h: FLOW_H } = layout.flow;
+  const boxes = layoutNodes(scene.nodes, FLOW_W, FLOW_H, layout.flowTranspose);
   const { nodeFrames, edgeFrames } = flowCues(scene, timed.words, timed.durationInFrames, fps);
   const bends = edgeBends(scene.edges);
   const curves = scene.edges.map((e, k) => edgeCurve(boxes.get(e.from)!, boxes.get(e.to)!, bends[k]));
@@ -94,7 +96,7 @@ export const Flow: React.FC<{ scene: FlowScene; timed: TimedScene }> = ({ scene,
   const nodeDim = (id: string) => (hl && !hl.nodes.includes(id) ? 1 - 0.65 * hlT : 1);
 
   return (
-    <AbsoluteFill style={{ padding: `${theme.padding * 0.6}px ${theme.padding}px`, flexDirection: "column" }}>
+    <AbsoluteFill style={{ padding: `${layout.padding * 0.6}px ${layout.padding}px`, flexDirection: "column" }}>
       {scene.heading ? <SceneHeading text={scene.heading} marginBottom={16} /> : null}
       <div style={{ flex: 1, minHeight: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
         <svg viewBox={`0 0 ${FLOW_W} ${FLOW_H}`} style={{ width: "100%", height: "100%", fontFamily: theme.fontFamily, overflow: "visible" }}>

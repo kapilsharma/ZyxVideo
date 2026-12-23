@@ -5,6 +5,7 @@ import { cellTone, tableFontSize, tableRowFrames } from "../table";
 import { theme } from "../theme";
 import type { TimedScene } from "../timing";
 import { SceneHeading } from "./SceneHeading";
+import { useLayout } from "./useLayout";
 
 // Comparison table (ADR 17): header first, then each row as its label is spoken.
 const YES = "#86efac";
@@ -15,7 +16,8 @@ export const Table: React.FC<{ scene: TableScene; timed: TimedScene }> = ({ scen
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const rowFrames = tableRowFrames(scene, timed.words, timed.durationInFrames, fps);
-  const fontSize = tableFontSize(scene);
+  const layout = useLayout();
+  const fontSize = tableFontSize(scene, layout.width - layout.padding * 2, layout.tableHeight, layout.tableLines);
   const headerIn = interpolate(frame, [0, fps * 0.4], [0, 1], clamp);
   const hi = scene.highlightColumn;
   const cols = scene.columns.length;
@@ -31,7 +33,7 @@ export const Table: React.FC<{ scene: TableScene; timed: TimedScene }> = ({ scen
   });
 
   return (
-    <AbsoluteFill style={{ padding: `${theme.padding * 0.6}px ${theme.padding}px`, flexDirection: "column" }}>
+    <AbsoluteFill style={{ padding: `${layout.padding * 0.6}px ${layout.padding}px`, flexDirection: "column" }}>
       {scene.heading ? <SceneHeading text={scene.heading} marginBottom={24} /> : null}
       <div style={{ flex: 1, minHeight: 0, display: "flex", alignItems: "center" }}>
         <div style={{ width: "100%", display: "grid", gridTemplateColumns: template, fontSize, lineHeight: 1.25 }}>

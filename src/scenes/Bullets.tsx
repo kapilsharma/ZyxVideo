@@ -5,14 +5,16 @@ import { revealFrames } from "../cues";
 import { theme } from "../theme";
 import type { TimedScene } from "../timing";
 import { SceneHeading } from "./SceneHeading";
+import { useLayout } from "./useLayout";
 
 export const Bullets: React.FC<{ scene: BulletsScene; timed: TimedScene }> = ({ scene, timed }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const layout = useLayout();
   const reveals = revealFrames(scene.items, timed.words, timed.durationInFrames, fps);
 
   return (
-    <AbsoluteFill style={{ padding: theme.padding, justifyContent: "center" }}>
+    <AbsoluteFill style={{ padding: layout.padding, justifyContent: "center" }}>
       <SceneHeading text={scene.heading} marginBottom={56} />
       {scene.items.map((item, i) => {
         const t = interpolate(frame, [reveals[i], reveals[i] + fps * 0.35], [0, 1], {
@@ -25,7 +27,7 @@ export const Bullets: React.FC<{ scene: BulletsScene; timed: TimedScene }> = ({ 
             style={{
               display: "flex",
               alignItems: "center",
-              fontSize: 60,
+              fontSize: layout.bulletSize,
               color: theme.text,
               marginBottom: 36,
               opacity: t,

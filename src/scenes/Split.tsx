@@ -5,6 +5,7 @@ import { splitCues, type PanelCues } from "../split";
 import { theme } from "../theme";
 import type { TimedScene } from "../timing";
 import { SceneHeading } from "./SceneHeading";
+import { useLayout } from "./useLayout";
 
 // Two panels side by side (ADR 18): before/after, pros/cons, happy path vs failure.
 const TONE_COLOR = { neutral: theme.accent, good: "#86efac", bad: "#f87171" } as const;
@@ -78,18 +79,21 @@ const Panel: React.FC<{ panel: SplitPanel; cues: PanelCues; project: string; fro
 export const Split: React.FC<{ scene: SplitScene; timed: TimedScene; project: string }> = ({ scene, timed, project }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const layout = useLayout();
+  // Portrait: panels stack top and bottom (ADR 25).
+  const stack = layout.stackPanels;
   const cues = splitCues(scene, timed.words, timed.durationInFrames, fps);
   const dividerIn = interpolate(frame, [cues.right.panel - fps * 0.2, cues.right.panel + fps * 0.2], [0, 1], clamp);
 
   return (
-    <AbsoluteFill style={{ padding: `${theme.padding * 0.6}px ${theme.padding}px`, flexDirection: "column" }}>
+    <AbsoluteFill style={{ padding: `${layout.padding * 0.6}px ${layout.padding}px`, flexDirection: "column" }}>
       {scene.heading ? <SceneHeading text={scene.heading} marginBottom={32} /> : null}
       {/* Panels size to their content (equal height) and sit centred in the space left. */}
       <div style={{ flex: 1, minHeight: 0, display: "flex", alignItems: "center" }}>
-      <div style={{ width: "100%", display: "flex", alignItems: "stretch", gap: scene.divider === "vs" ? 0 : 48 }}>
+      <div style={{ width: "100%", display: "flex", flexDirection: stack ? "column" : "row", alignItems: "stretch", gap: scene.divider === "vs" ? 0 : 48 }}>
         <Panel panel={scene.left} cues={cues.left} project={project} fromLeft />
         {scene.divider === "vs" ? (
-          <div style={{ width: 120, display: "flex", alignItems: "center", justifyContent: "center", opacity: dividerIn }}>
+          <div style={{ [stack ? "height" : "width"]: 120, display: "flex", alignItems: "center", justifyContent: "center", opacity: dividerIn }}>
             <div
               style={{
                 width: 88,

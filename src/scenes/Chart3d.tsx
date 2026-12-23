@@ -17,10 +17,10 @@ import type { Chart3dScene } from "../schema";
 import { theme } from "../theme";
 import type { TimedScene } from "../timing";
 import { SceneHeading } from "./SceneHeading";
+import { useLayout } from "./useLayout";
 
-// Drawn 3D bar chart (ADR 22): oblique projection in plain SVG, no 3D engine.
-const W = 1600;
-const H = 640;
+// Drawn 3D bar chart (ADR 22): oblique projection in plain SVG, no 3D engine. Drawing area
+// from the layout (wide in landscape, tall in portrait).
 const PALETTE = [theme.accent, "#c084fc", "#86efac", "#fde68a"];
 const DEPTH_FACTOR = 0.6;
 
@@ -35,6 +35,8 @@ const pts = (p: Pt[]) => p.map((q) => `${q.x},${q.y}`).join(" ");
 export const Chart3d: React.FC<{ scene: Chart3dScene; timed: TimedScene }> = ({ scene, timed }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const layout = useLayout();
+  const { w: W, h: H } = layout.chart3d;
   const n = scene.categories.length;
   const m = scene.series.length;
   const unit = scene.unit ?? "";
@@ -69,7 +71,7 @@ export const Chart3d: React.FC<{ scene: Chart3dScene; timed: TimedScene }> = ({ 
   const p = (x: number, y: number, z: number) => project(view, x, y, z);
 
   return (
-    <AbsoluteFill style={{ padding: `${theme.padding * 0.6}px ${theme.padding}px`, flexDirection: "column" }}>
+    <AbsoluteFill style={{ padding: `${layout.padding * 0.6}px ${layout.padding}px`, flexDirection: "column" }}>
       {scene.heading ? <SceneHeading text={scene.heading} marginBottom={8} /> : null}
       <div style={{ flex: 1, minHeight: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
         <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "100%", fontFamily: theme.fontFamily }}>

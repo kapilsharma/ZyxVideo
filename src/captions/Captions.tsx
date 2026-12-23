@@ -3,6 +3,8 @@
 import React, { useMemo } from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { paginate } from "../caption-pages";
+import { captionLineChars } from "../format";
+import { useLayout } from "../scenes/useLayout";
 import type { CaptionSettings } from "../schema";
 import { theme } from "../theme";
 import type { Word } from "../words";
@@ -11,7 +13,10 @@ export const Captions: React.FC<{ words: Word[]; settings: CaptionSettings }> = 
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const nowMs = (frame / fps) * 1000;
-  const pages = useMemo(() => paginate(words, { maxChars: settings.maxChars }), [words, settings.maxChars]);
+  const layout = useLayout();
+  // Never longer than fits on one line of the caption box (portrait is narrower, ADR 25).
+  const maxChars = captionLineChars(settings.maxChars, settings.fontSize, layout);
+  const pages = useMemo(() => paginate(words, { maxChars }), [words, maxChars]);
 
   if (!settings.enabled) return null;
   const page = pages.find((p) => p.startMs <= nowMs && nowMs < p.endMs);
@@ -23,12 +28,12 @@ export const Captions: React.FC<{ words: Word[]; settings: CaptionSettings }> = 
       style={{
         justifyContent: top ? "flex-start" : "flex-end",
         alignItems: "center",
-        padding: top ? "48px 0 0" : "0 0 60px",
+        padding: top ? `${layout.captionGapTop}px 0 0` : `0 0 ${layout.captionGapBottom}px`,
       }}
     >
       <div
         style={{
-          maxWidth: 1600,
+          maxWidth: layout.captionMaxWidth,
           padding: "14px 32px",
           borderRadius: 16,
           background: "rgba(2, 6, 23, 0.78)",

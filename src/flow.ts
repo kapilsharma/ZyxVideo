@@ -13,9 +13,14 @@ export type Box = { cx: number; cy: number; w: number; h: number };
 export type Segment = { x1: number; y1: number; x2: number; y2: number; length: number };
 
 // Grid positions: col defaults to the node's position in the list, row to 0. Empty rows
-// and columns are dropped so a sparse grid still fills the area.
-export const layoutNodes = (nodes: FlowScene["nodes"], W = FLOW_W, H = FLOW_H): Map<string, Box> => {
-  const placed = nodes.map((n, i) => ({ id: n.id, col: n.col ?? i, row: n.row ?? 0 }));
+// and columns are dropped so a sparse grid still fills the area. transpose (portrait, ADR 25)
+// swaps columns and rows, so a left-to-right flow runs top to bottom.
+export const layoutNodes = (nodes: FlowScene["nodes"], W = FLOW_W, H = FLOW_H, transpose = false): Map<string, Box> => {
+  const placed = nodes.map((n, i) => {
+    const col = n.col ?? i;
+    const row = n.row ?? 0;
+    return transpose ? { id: n.id, col: row, row: col } : { id: n.id, col, row };
+  });
   const cols = [...new Set(placed.map((p) => p.col))].sort((a, b) => a - b);
   const rows = [...new Set(placed.map((p) => p.row))].sort((a, b) => a - b);
   const cellW = W / cols.length;

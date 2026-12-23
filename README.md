@@ -22,9 +22,10 @@ npm run validate -- demo       # checks scenes.json and prints the timeline deri
 npm run render:draft -- demo   # out/demo-draft.mp4 at 1280x720 (fast)
 npm run render:draft -- demo --scene s3   # just one scene (or s3,s5), with audio: seconds, not minutes
 npm run render -- demo         # out/demo.mp4 at 1920x1080
+npm run render -- demo --format portrait   # out/demo-portrait.mp4 at 1080x1920 (Shorts, Reels); works with render:draft, preview, validate
 npm run preview -- demo        # Remotion Studio in the browser; reloads itself when scenes.json, words.json, the voice or images change
 npm test                       # unit tests for timing, captions and cues (no Whisper, no render)
-npm run test:visual            # renders 11 check frames of a fixture and compares them with reference images
+npm run test:visual            # renders 12 check frames of a fixture in landscape and portrait (24) and compares them with reference images
 ```
 
 A project is a folder: `projects/<name>/` with `scenes.json`, the voice file, any images, and the generated `words.json`. Re-run `captions` after every new recording; `validate` refuses a stale `words.json`.
@@ -55,6 +56,8 @@ This repository is public; your videos are not. `projects/` (scripts, recordings
 ```
 
 Optional: `"trimSilence": { "maxPauseMs": 500 }` shortens every pause in the recording to at most 500 ms in the video. The recording itself is not changed; a trimmed copy (AAC) is written at render time. Add `"thresholdDb": -30` for a noisy room.
+
+Optional: `"format": "portrait"` makes the video 1080x1920 for Shorts, Reels and LinkedIn (default `"landscape"`, 1920x1080). The `--format` flag overrides it, so one project can be rendered both ways. In portrait, flow diagrams run top to bottom, split panels stack, and content and captions stay clear of the platforms' buttons. `validate` warns when code or a table would be too small to read. Details: ADR 25.
 
 Optional: `"captions": { "position": "top", "fontSize": 44, "maxChars": 36 }` changes where captions appear, their size and the longest line (defaults: bottom, 52, 42). `"enabled": false` turns them off.
 
@@ -119,6 +122,7 @@ The contract is `src/schema.ts` (Zod). Adding a scene type takes a schema entry,
 | 22 | Drawn 3D bar charts (phase 3) |
 | 23 | All of `projects/` stays local; sample in `examples/demo/` |
 | 24 | Pre-commit privacy check; `projects/` as a private repository |
+| 25 | Portrait output format for mobile (`format`, `--format`) |
 
 ## What works
 
@@ -131,6 +135,7 @@ Verified on 2026-12-22 on the target machine (Windows 11, 4 cores, 16 GB RAM) wi
 - Scene timing follows the speech: after each pause, the first word lands within ~0.1 s of the real speech onset (checked against ffmpeg silence detection). Every scene is within narration + 1 s.
 - Captions highlight the word being spoken (5/5 frames spot-checked) and show the script's spelling, not Whisper's mishearings. Lines are balanced, at most 42 characters, break at sentence ends, pauses and commas, and never leave a single word alone.
 - Bullets appear as each item is spoken.
+- Portrait 1080x1920 for mobile (2026-12-23): the 74.9 s demo renders as a 720x1280 draft in 94 s, from the same project with `--format portrait`. Landscape output is pixel-identical to before.
 - Nine scene types: title, bullets, code (syntax highlighting, highlighted lines), image (own PNG/SVG), chart (bar and line), an animated flow diagram (boxes on cue, self-drawing arrows, moving packets), a comparison table (rows on cue, ✓/✗ marks, highlighted column), a two-column split (two panels, items on cue), and a drawn 3D bar chart (rows grow as they are named, optional camera swing).
 - Clear errors: schema problems and narration that is not in the recording name the scene and field; a re-recorded voice with an old `words.json` is refused.
 - Runs under Windows App Control: whisper.cpp, Chrome Headless Shell and ffmpeg all work, with no global installs beyond Node.
@@ -138,7 +143,7 @@ Verified on 2026-12-22 on the target machine (Windows 11, 4 cores, 16 GB RAM) wi
 ## What is fragile
 
 - **Visual checks use this machine's fonts and Chrome:** `npm run test:visual` references must be regenerated (`-- --update`) on another OS or after a Remotion upgrade.
-- **Unit tests cover the timing logic** (204 unit tests: alignment, scene boundaries, caption timing and line splitting, Whisper clean-up, bullet cues, silence trimming, transitions, flow diagrams, tables, split panels, scene layout, per-scene ranges, 3D charts, PNG comparison). Scene components are covered by `npm run test:visual` (12 reference frames, ADR 21).
+- **Unit tests cover the timing logic** (262 unit tests: alignment, scene boundaries, caption timing and line splitting, Whisper clean-up, bullet cues, silence trimming, transitions, flow diagrams, tables, split panels, scene layout, output formats and readability, per-scene ranges, 3D charts, PNG comparison). Scene components are covered by `npm run test:visual` (12 reference frames per format, 24 in all; ADR 21, 25).
 - **whisper.cpp is pinned to 1.9.2** and needs a folder workaround (`Release/` → `build/bin/`). Later releases do not ship the Windows zip the installer expects (ADR 7).
 - **DTW timing depends on `--no-flash-attn`.** Without it, word times can be off by 1.5 s. The transcribe script warns if DTW is missing.
 - **Narration must match the recording:** at least 50% of each scene's words. Ad-libs are not shown in captions (ADR 10).

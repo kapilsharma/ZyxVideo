@@ -4,19 +4,21 @@ import type { ChartScene } from "../schema";
 import { theme } from "../theme";
 import { axisTicks, fmt, niceMax } from "../chart-scale";
 import { SceneHeading } from "./SceneHeading";
+import { useLayout } from "./useLayout";
 
-// 2D bar and line charts in plain SVG (no chart library, ADR 9).
-const W = 1600;
-const H = 600;
+// 2D bar and line charts in plain SVG (no chart library, ADR 9). Drawing area from the layout
+// (wide in landscape, tall in portrait).
 const M = { top: 50, right: 40, bottom: 70, left: 120 }; // margins for labels
-const PW = W - M.left - M.right;
-const PH = H - M.top - M.bottom;
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 export const Chart: React.FC<{ scene: ChartScene }> = ({ scene }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const layout = useLayout();
+  const { w: W, h: H } = layout.chart;
+  const PW = W - M.left - M.right;
+  const PH = H - M.top - M.bottom;
   const { data, unit = "" } = scene;
   const max = niceMax(Math.max(...data.map((d) => d.value)));
   const y = (v: number) => M.top + PH - (Math.max(0, v) / max) * PH;
@@ -26,7 +28,7 @@ export const Chart: React.FC<{ scene: ChartScene }> = ({ scene }) => {
   const slot = PW / data.length;
   const xCenter = (i: number) => M.left + slot * (i + 0.5);
   // Thin out x labels when there are many points.
-  const labelEvery = Math.ceil(data.length / 12);
+  const labelEvery = Math.ceil(data.length / layout.chartLabels);
 
   let plot: React.ReactNode;
   if (scene.kind === "bar") {
@@ -76,7 +78,7 @@ export const Chart: React.FC<{ scene: ChartScene }> = ({ scene }) => {
   }
 
   return (
-    <AbsoluteFill style={{ padding: `${theme.padding * 0.6}px ${theme.padding}px`, flexDirection: "column" }}>
+    <AbsoluteFill style={{ padding: `${layout.padding * 0.6}px ${layout.padding}px`, flexDirection: "column" }}>
       {scene.heading ? <SceneHeading text={scene.heading} marginBottom={16} /> : null}
       <div style={{ flex: 1, minHeight: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
         <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "100%", fontFamily: theme.fontFamily }}>
